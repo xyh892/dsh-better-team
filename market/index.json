@@ -48,12 +48,9 @@
       "versions": [
         {
           "version": "1.1.1",
-          "publishTimestamp": 1797174979,
+          "publishTimestamp": 1797179937,
           "source": {
-            "type": "git",
-            "url": "https://github.com/xyh892/dsh-better-team",
-            "commit": "e9489f1222be9de7f02839553aa482050a66f2a8",
-            "path": "."
+            "type": "npm"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
