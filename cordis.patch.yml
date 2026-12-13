@@ -1,0 +1,49 @@
+# DSH Better Team 的默认挂载入口。
+# 安装后由 Plugin Manager 把这一行插进 profile 的 cordis.patch.yml；
+# 也可以手工复制到自己的 patch 里（id 与 name 保持一致即可）。
+- insert:
+    - id: better-team
+      name: dsh-better-team
+      config:
+        enabled: true
+        logFile: ''
+        excludeSessions: []
+        stopTree:
+          enabled: true
+          dryRun: false
+        guard:
+          enabled: true
+          holdParentTurn: true
+          maxHoldMs: 1800000
+          maxRemindAttempts: 2
+          rescueStuckTasks: true
+          rescueScanMs: 60000
+          heartbeatWatch: true
+          heartbeatIntervalMs: 1800000
+          heartbeatScanMs: 60000
+          autoStopStalled: false
+        revive:
+          enabled: true
+          reviveRoot: false
+          reviveSubagent: true
+          maxAttempts: 4
+          initialDelayMs: 15000
+          backoffMultiplier: 2
+          maxDelayMs: 300000
+          reviveText: '继续。上一次整轮因为限流/超时被打断了，请从断点接着做，不要从头重来。'
+          notifyParentOnRevive: true
+          maxConcurrentRequests: 10
+          gateMaxWaitMs: 300000
+        reroute:
+          enabled: true
+          fallback: []
+          autoOnQuota: true
+          rateLimitThreshold: 3
+          applyToTree: true
+          manualTarget: null
+          probe: false
+          rescueSessionPrefix: ''
+          rescueText: '继续。之前的失败是因为额度/限流，现已切换模型。请从断点接着做，不要从头重来；如果有产物先落盘。'
+          rescueLimit: 8
+          rescueMaxDepth: 1
+          rescueExclude: []
