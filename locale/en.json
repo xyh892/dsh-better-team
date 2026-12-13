@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Better Team",
+    "description": "Five fixes for Agent Teams: revive a member that died, stop the whole subagent tree, wait for children before ending the turn, release a stuck task, and switch models before the quota runs out. One bundle, individually switchable, no official package modified."
+  }
+}
