@@ -4,6 +4,19 @@
 > **写给谁**：本机的主人（你自己），以及以后要复现这次发布的人。
 > **和哪几份配套**：功能与配置看 `README.md`；市场索引在 `market/index.json`。
 
+## 已发布（2026-12-14）
+
+| 东西 | 地址 |
+|---|---|
+| 仓库 | https://github.com/xyh892/dsh-better-team |
+| Release | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.1 |
+| 安装包（.tgz） | https://github.com/xyh892/dsh-better-team/releases/download/v1.1.1/dsh-better-team-1.1.1.tgz |
+| 市场索引（加进「发现 → 管理索引源」） | https://raw.githubusercontent.com/xyh892/dsh-better-team/main/market/index.json |
+| 索引里固定的提交 | `e9489f1222be9de7f02839553aa482050a66f2a8` |
+
+发布方式：这台机器连不上 `github.com:443`（git push 用不了），所以全部走 `api.github.com`
+（建仓库、逐文件提交、建 release、传附件），脚本见 `scripts/publish-github.mjs`。
+
 ## 先说结论：卡在哪一步
 
 | 步骤 | 现在能不能做 | 说明 |
