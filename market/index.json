@@ -52,7 +52,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/xyh892/dsh-better-team",
-            "commit": "012944d9732532524bfe91496baf00967ff68abe",
+            "commit": "e9489f1222be9de7f02839553aa482050a66f2a8",
             "path": "."
           },
           "engines": {
