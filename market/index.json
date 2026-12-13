@@ -30,9 +30,9 @@
         "zh": "按停止会级联收掉整棵子树；父回合会等子智能体跑完再收尾；死成员自动复活、占着的任务被释放；额度耗尽时整棵树自动换路由；全机并发请求有闸门，不会一开就限流。"
       },
       "icon": "icon.svg",
-      "homepage": "https://github.com/xuyinghao/dsh-better-team",
+      "homepage": "https://github.com/xyh892/dsh-better-team",
       "repository": {
-        "url": "https://github.com/xuyinghao/dsh-better-team",
+        "url": "https://github.com/xyh892/dsh-better-team",
         "directory": "."
       },
       "metadata": {
@@ -50,7 +50,10 @@
           "version": "1.1.1",
           "publishTimestamp": 1797174979,
           "source": {
-            "type": "npm"
+            "type": "git",
+            "url": "https://github.com/xyh892/dsh-better-team",
+            "commit": "012944d9732532524bfe91496baf00967ff68abe",
+            "path": "."
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
