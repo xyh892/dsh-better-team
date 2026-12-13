@@ -9,6 +9,7 @@
 | 东西 | 地址 |
 |---|---|
 | 仓库 | https://github.com/xyh892/dsh-better-team |
+| npm | https://www.npmjs.com/package/dsh-better-team （安装：填 `dsh-better-team`） |
 | Release | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.1 |
 | 安装包（.tgz） | https://github.com/xyh892/dsh-better-team/releases/download/v1.1.1/dsh-better-team-1.1.1.tgz |
 | 市场索引（加进「发现 → 管理索引源」） | https://raw.githubusercontent.com/xyh892/dsh-better-team/main/market/index.json |
