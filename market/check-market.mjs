@@ -63,8 +63,13 @@ for (const [i, plugin] of (doc.plugins || []).entries()) {
         problems.push(`${vAt}.source.url 必须是至少两段路径的 https 地址`)
       }
       if (!/^[0-9a-f]{40}$/.test(String(src.commit || ''))) problems.push(`${vAt}.source.commit 必须是小写 40 位 git 提交`)
-      if (src.path !== undefined && (String(src.path).split('/').includes('..') || String(src.path).startsWith('.'))) {
-        problems.push(`${vAt}.source.path 不能含 . 或 ..`)
+      // 官方示例用 "." 表示仓库根目录，所以允许单独一个点；只拒绝向上跳的段。
+      if (src.path !== undefined) {
+        const raw = String(src.path)
+        const segments = raw.split('/')
+        if (segments.includes('..') || raw.startsWith('/') || raw.startsWith('./')) {
+          problems.push(`${vAt}.source.path 必须是包内相对目录（"." 表示根目录）`)
+        }
       }
     } else {
       problems.push(`${vAt}.source.type 只能是 npm 或 git`)
