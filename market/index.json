@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Better Team",
+    "zh": "DSH Better Team"
+  },
+  "description": {
+    "en": "Repairs the four real gaps of DeepSeek Harness Agent Teams, in one bundle.",
+    "zh": "一个包补上 DSH 智能团队四处真实缺口。"
+  },
+  "metadata": {
+    "categories": {
+      "agents": {
+        "title": {
+          "en": "Agents",
+          "zh": "智能体"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-better-team",
+      "title": {
+        "en": "Better Team",
+        "zh": "更好的智能团队"
+      },
+      "description": {
+        "en": "Stopping cascades to the whole subagent tree; a parent turn waits for its children; dead members are revived and their stuck tasks released; quota exhaustion reroutes the entire tree; one global gate prevents rate-limit storms.",
+        "zh": "按停止会级联收掉整棵子树；父回合会等子智能体跑完再收尾；死成员自动复活、占着的任务被释放；额度耗尽时整棵树自动换路由；全机并发请求有闸门，不会一开就限流。"
+      },
+      "icon": "icon.svg",
+      "homepage": "https://github.com/xuyinghao/dsh-better-team",
+      "repository": {
+        "url": "https://github.com/xuyinghao/dsh-better-team",
+        "directory": "."
+      },
+      "metadata": {
+        "category": "agents",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "agent-teams",
+          "subagents",
+          "orchestration"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.1.1",
+          "publishTimestamp": 1797174979,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
