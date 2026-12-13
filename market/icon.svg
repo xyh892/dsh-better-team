@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Better Team">
+  <!-- 主体：一个 lead 节点（圆角方块）连向三个成员节点（圆点），连线是实心的，
+       表示"链路是通的"；右下角那段弧线是补上的回路（会自己修好）。 -->
+  <g fill="none" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round">
+    <path d="M15 18 L9 25" />
+    <path d="M18 18 L18 25" />
+    <path d="M21 18 L27 25" />
+  </g>
+  <rect x="12" y="6.5" width="12" height="11" rx="3" fill="#4D6BFE" />
+  <circle cx="9" cy="28" r="3" fill="#9CA3AF" />
+  <circle cx="18" cy="28" r="3" fill="#4D6BFE" />
+  <circle cx="27" cy="28" r="3" fill="#9CA3AF" />
+</svg>
