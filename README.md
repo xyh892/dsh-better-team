@@ -55,6 +55,7 @@ DSH 官方的「停止」只取消当前会话这一个回合，它派出去的�
 
 | 你拿到的是什么 | 填什么 |
 |---|---|
+| npm 包名（最省事） | `dsh-better-team` |
 | Git 仓库地址 | `https://github.com/xyh892/dsh-better-team` |
 | 一个 .tgz 文件链接 | `https://github.com/xyh892/dsh-better-team/releases/download/v1.1.1/dsh-better-team-1.1.1.tgz` |
 | 本地目录 | 包所在目录的绝对路径 |
