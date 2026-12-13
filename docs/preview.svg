@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Better Team: one lead node keeps its links to every member, with a repair loop and a gate">
+  <rect width="640" height="300" fill="#0F172A" opacity="0" />
+  <!-- 左侧：lead -->
+  <rect x="80" y="118" width="76" height="64" rx="16" fill="#4D6BFE" />
+  <!-- 右侧三个成员 -->
+  <circle cx="470" cy="70" r="26" fill="#9CA3AF" />
+  <circle cx="470" cy="150" r="26" fill="#4D6BFE" />
+  <circle cx="470" cy="230" r="26" fill="#9CA3AF" />
+  <!-- 实心连线：链路是通的（不是虚线） -->
+  <g fill="none" stroke="#9CA3AF" stroke-width="6" stroke-linecap="round">
+    <path d="M158 138 C 300 138, 340 70, 442 70" />
+    <path d="M158 150 L 442 150" />
+    <path d="M158 162 C 300 162, 340 230, 442 230" />
+  </g>
+  <!-- 中间的闸门：两个弧表示"在飞请求被压在上限内" -->
+  <g fill="none" stroke="#4D6BFE" stroke-width="5" stroke-linecap="round" opacity="0.9">
+    <path d="M286 106 A 44 44 0 0 1 286 194" />
+    <path d="M300 116 A 34 34 0 0 1 300 184" opacity="0.55" />
+  </g>
+  <!-- 右下：修复回路（会自己把死掉的成员拉回来） -->
+  <g fill="none" stroke="#4D6BFE" stroke-width="5" stroke-linecap="round">
+    <path d="M528 196 A 44 44 0 1 0 552 232" />
+  </g>
+  <path d="M524 232 L 556 236 L 546 206 Z" fill="#4D6BFE" />
+</svg>
