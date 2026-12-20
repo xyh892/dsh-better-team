@@ -1,70 +1,77 @@
 # 发布 DSH Better Team
 
-> 这份是什么：发布状态与照抄可用的发布步骤。写给本机主人与以后维护的人；功能说明看 [README.md](README.md)，变更看 [CHANGELOG.md](CHANGELOG.md)。
+> 这份是什么：发布状态与一条命令发布的方法。写给本机主人与以后维护的人；功能说明看 [README.md](README.md)，变更看 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 当前状态（2026-12-20）
 
-| 版本 | 状态 | 说明 |
+| 版本 / 渠道 | 状态 | 说明 |
 |---|---|---|
-| `1.1.1` | **已发布** | GitHub main 与本地旧 HEAD `cc83f7a` 内容一致；npm `latest` 仍是 `1.1.1`；Release v1.1.1 与市场索引在线。 |
-| `1.1.2` | **本地已修复并打包；尚未上传 npm / GitHub** | 修复审计发现的 revive/reroute/guard/闸门/stopTree 缺陷并补 18 条回归测试。本机无有效 npm 凭证（`npm whoami` 401），也无可用的 GitHub token 文件；需要维护者登录后执行下面步骤。 |
-
-已发布地址（1.1.1 仍在线）：
+| GitHub `v1.1.2` | **已发布** | main、tag、Release、安装包 tgz 附件均已上线；发布提交见 GitHub main HEAD。 |
+| GitHub `v1.1.1` | 已发布（旧版） | Release 仍保留。 |
+| npm `1.1.1` | 已发布（旧版，`latest`） | npm `1.1.2` 尚未上传：本机 `~/.npmrc` 的 npm token 被 registry 拒绝（`npm whoami` 401，需维护者重新登录 npm 后执行 `npm publish`）。GitHub 发布不依赖 npm。 |
+| 市场索引 raw（main） | 在线，仍指向 npm 1.1.1 | 等 npm 真正有 1.1.2 后再重建索引，避免指向不存在的 npm 版本。 |
 
 | 东西 | 地址 |
 |---|---|
 | 仓库 | https://github.com/xyh892/dsh-better-team |
-| npm | https://www.npmjs.com/package/dsh-better-team （安装：填 `dsh-better-team`） |
-| Release v1.1.1 | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.1 |
-| 安装包 1.1.1 | https://github.com/xyh892/dsh-better-team/releases/download/v1.1.1/dsh-better-team-1.1.1.tgz |
+| npm | https://www.npmjs.com/package/dsh-better-team （当前 1.1.1） |
+| Release v1.1.2 | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.2 |
+| 安装包 v1.1.2 | https://github.com/xyh892/dsh-better-team/releases/download/v1.1.2/dsh-better-team-1.1.2.tgz |
+| Release v1.1.1（旧） | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.1 |
 | 市场索引 | https://raw.githubusercontent.com/xyh892/dsh-better-team/main/market/index.json |
 
-本机 `desktop` profile 用 `link:D:/探索/dsh-better-team` 直接加载本地源码；**本机修复不需要等 npm 发布**，但需要重启 DSH（或确认 HMR 已重载插件）才会加载新代码。
+本机 `desktop` profile 用 `link:D:/探索/dsh-better-team` 直接加载本地源码；**本机修复不需要等 npm 发布**。
 
-## 发布 1.1.2 的步骤
+## GitHub 发布：以后就一条命令，不再管 token
 
-### 1. 发布前检查（本地已完成）
+```bash
+cd /d/探索/dsh-better-team
+npm run publish:github
+```
+
+这条命令调用 `scripts/publish-github.mjs --apply`，它会：
+
+1. **自动拿凭证**：依次尝试 `--token` → `GITHUB_TOKEN` → `~/.dsh-gh-token` → **本机 GitHub CLI 的钥匙串登录态**（`gh auth token --hostname github.com`）。token 只在内存中使用，不打印、不写文件。
+2. 本机 `github.com:443` 访问不稳定，所以**不走 `git push`**，而是走能通的 `api.github.com`：用 Git Data API 把本地全部文件建成一棵完整 tree → 建一个以远端 main 当前 HEAD 为父的提交 → 快进更新 `main`。
+3. 创建/移动 tag `v<package.version>`（默认 `v1.1.2`）。
+4. 创建或更新同名 Release，说明取 `CHANGELOG.md` 中当前版本一节。
+5. 找到/上传 `../dsh-better-team-<version>.tgz`（同目录上一级，即 `D:\探索\dsh-better-team-1.1.2.tgz`）为 Release 附件；同名旧附件会先删再传，所以**可以重复执行**（幂等）。
+6. 同一份本地内容会得到同一棵 tree；如果远端内容已一致，只刷新 tag/Release/附件，不制造空提交。
+
+先看要做什么而不写远端：`node scripts/publish-github.mjs`（干跑）。
+
+> 为什么凭证能持久：登录态由官方 GitHub CLI 存在 Windows 钥匙串里（`gh auth status` 显示 `account xyh892 (keyring)`，scope 含 `repo`）。官方 DSH 的 `@deepseek-ai/dsh-experimental-forge-github` 也是通过宿主上的 `gh` CLI 读 GitHub。只要钥匙串登录还在，发布脚本就能用；不需要用户重新贴 token。若将来 gh 登录真的过期，只需 `gh auth login` 一次，脚本不用改。
+
+### 备选：本机 Git 能连上 github.com:443 时
+
+```bash
+git push origin main --tags
+```
+
+但本机 `github.com:443` 实测超时，所以**首选上面的 `npm run publish:github`（API 路径）**。本机仓库当前没有配置 git remote，是为了避免误用会超时的 git push；远端内容由 API 脚本保持同步。
+
+## npm 发布 1.1.2（待 npm 登录恢复后）
 
 ```bash
 cd /d/探索/dsh-better-team
 npm test                       # 8 个测试文件全部 PASS（含 v112-regressions 18 条）
-node market/check-market.mjs   # 市场索引格式自查
-npm pack --dry-run             # 看打包清单：lib、locale、docs、README、CHANGELOG、PUBLISH、cordis.patch.yml、icon
-```
-
-### 2. npm
-
-```bash
-npm login                      # 浏览器登录维护者自己的 npm 账号
+npm pack --dry-run             # 看打包清单（22 个文件，含 CHANGELOG）
+npm login                      # 目前 ~/.npmrc token 401，需要重新登录维护者 npm 账号
 npm publish --access public    # 发布 1.1.2
 npm view dsh-better-team version   # 应返回 1.1.2
 ```
 
-### 3. GitHub
-
-本机 `github.com:443` 曾连不上；若 `git push` 不通，用仓库自带的 `scripts/publish-github.mjs`（走 api.github.com）或手动在 GitHub 更新 `main` 并打 `v1.1.2` 标签、创建 Release 上传 `dsh-better-team-1.1.2.tgz`：
-
-```bash
-# 可选：先配置 git remote / token 后常规推送
-git push origin main --tags
-# 或旧脚本（需要 ~/.dsh-gh-token 或 GITHUB_TOKEN）
-node scripts/publish-github.mjs --apply
-```
-
-### 4. 市场索引
-
-npm 真正有 1.1.2 后再重新生成索引（`versions` 里应含 1.1.2；不要提前把不存在的 npm 版本写进索引）：
+npm 真正有 1.1.2 后重建并提交市场索引（当前索引 1.1.1 仍合法）：
 
 ```bash
 node market/build-index.mjs --type npm --homepage https://github.com/xyh892/dsh-better-team
 node market/check-market.mjs
+# 然后把 market/index.json 的改动提交到本地并运行 npm run publish:github 同步到远端
 ```
 
-然后把 `market/index.json` 推到 GitHub `main`。市场若已缓存旧索引，等刷新或重新添加索引源。
+## 本地本机配置说明（不是 npm 包默认）
 
-## 已知注意点
-
-- 桌面版插件管理由应用持有，Web/CLI 安装用 `dsh plugin --profile web add dsh-better-team`；桌面版在插件页安装。
-- 若同时装过旧的 `dead-revive / cascade-stop / team-supervisor / model-hotswap`，请保持它们关闭；本机 profile 已对四个 id `disabled: true`。
+- 新包默认：`reviveRoot:false`、`fallback:[]`、`excludeSessions:[]`、`logFile:''`（安全默认，不替用户选模型）。
+- 本机个人配置在 `D:\dsh\profiles\desktop\cordis.patch.yml` 的 `id: better-team` 覆盖 + `D:\dsh\storages\better-team\settings.json`：恢复旧的 `reviveRoot:true`、三档旧备用链、旧排除会话 `session-f8d4917e`、专用日志。改动前备份在 `D:\dsh\local-backups\desktop-pre-better-team-v112-20261220-094801\`。
+- 旧的 `dead-revive / cascade-stop / team-supervisor / model-hotswap` 保持关闭，本机 profile 已对四个 id `disabled: true`。
 - `engines.dsh: "^0.3.0-rc.1"` 接受 `0.3.0-rc.3` 与 `0.3.0-rc.4`；rc.4 只做 semver/代码静态核对，尚未在 rc.4 实跑。
-- 新包默认 `reviveRoot:false`、`fallback:[]`、`excludeSessions:[]`、`logFile:''` 是安全默认；本机按旧配置意图单独覆盖，不要把这些个人值写死进 npm 包的默认值。

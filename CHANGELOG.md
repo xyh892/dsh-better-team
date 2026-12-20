@@ -36,6 +36,7 @@
 
 - 新增 `test/v112-regressions.mjs`（18 条回归：分类、停止后不复活、重复通知、链推进、并发防抖、坏目标跳过、空数组关闭、在线/冷恢复续跑、停止后撤销待续跑、闸门取消与硬上限、guard aborted/新预算/孙辈/中止信号、stopTree pending/hook）。
 - 修复 bridge `/health` 仍报 `1.0.0` 的问题；本机旧配置意图（备用链、root 自动复活、排除会话、专用日志）由本机配置恢复，不写成新包对所有人的默认值。
+- GitHub 发布脚本 `scripts/publish-github.mjs` 重写：自动读取本机 GitHub CLI 钥匙串登录态（`gh auth token`，`gh auth status` 已登录即可，不再需要手贴 token 或旧 `~/.dsh-gh-token`）；走 Git Data API 一次提交完整 tree、更新 main、打 tag、创建/更新 Release 并上传 tgz 附件，支持幂等重跑。`npm run publish:github` 一条命令完成，绕过本机 `github.com:443` 超时。
 
 ## 1.1.1（2026-12-13）
 
