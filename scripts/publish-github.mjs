@@ -141,7 +141,7 @@ async function uploadAsset(release, assetPath) {
   const name = basename(assetPath)
   const bytes = readFileSync(assetPath)
   // 同名附件已存在：先删旧的重传，保证重复执行也能成功。
-  const existing = await api(`/releases/${release.id}/assets?per_page=100`)
+  const existing = await api(`${release.url}/assets?per_page=100`)
   for (const item of existing || []) {
     if (item && item.name === name) {
       console.log(`  删除旧附件 ${name}（id=${item.id}）`)
