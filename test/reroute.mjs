@@ -179,7 +179,8 @@ const FALLBACK = [
     { provider: 'd', model: 'fb3' },
   ]
   const { ctx, handlers, calls, child, env } = setup()
-  apply(ctx, { fallback: THREE, manualTarget: null }, env)
+  // 顺序推进用例：关掉并发防抖窗口，手动制造「新一轮失败」。
+  apply(ctx, { fallback: THREE, manualTarget: null, switchCooldownMs: 0 }, env)
   handlers.get('agent/error')({ agent: child, error: { code: 'QUOTA' } })
   await new Promise((r) => setTimeout(r, 60))
   assert.equal(calls.select[0].sel.provider, 'b', '第一次换到用户勾的第 1 个')
@@ -224,7 +225,7 @@ const FALLBACK = [
 // ── H7) fallback 按顺序推进 ───────────────────────────────────────────
 {
   const { ctx, handlers, calls, child, env } = setup()
-  apply(ctx, { fallback: FALLBACK }, env)
+  apply(ctx, { fallback: FALLBACK, switchCooldownMs: 0 }, env)
   handlers.get('agent/error')({ agent: child, error: { code: 'QUOTA' } })
   await new Promise((r) => setTimeout(r, 50))
   const firstRound = calls.select.length
@@ -242,7 +243,7 @@ const FALLBACK = [
 // ── H8) 链走到底就停 ──────────────────────────────────────────────────
 {
   const { ctx, handlers, calls, child, env, logs } = setup()
-  apply(ctx, { fallback: FALLBACK }, env)
+  apply(ctx, { fallback: FALLBACK, switchCooldownMs: 0 }, env)
   for (let i = 0; i < 5; i += 1) {
     handlers.get('agent/error')({ agent: child, error: { code: 'QUOTA' } })
     await new Promise((r) => setTimeout(r, 30))
@@ -281,9 +282,9 @@ const FALLBACK = [
   assert.deepEqual(
     Object.keys(DEFAULTS).sort(),
     [
-      'applyToTree', 'autoOnQuota', 'fallback', 'manualTarget', 'probe',
+      'applyToTree', 'autoOnQuota', 'autoResume', 'fallback', 'manualTarget', 'probe',
       'rateLimitThreshold', 'rescueExclude', 'rescueLimit', 'rescueMaxDepth',
-      'rescueSessionPrefix', 'rescueText',
+      'rescueSessionPrefix', 'rescueText', 'switchCooldownMs',
     ].sort(),
   )
   for (const moved of ['enabled', 'logFile', 'excludeSessions']) {

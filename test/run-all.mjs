@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const cases = ['stop.mjs', 'guard.mjs', 'revive.mjs', 'reroute.mjs', 'settings.mjs', 'client.mjs', 'integration.mjs']
+const cases = ['stop.mjs', 'guard.mjs', 'revive.mjs', 'reroute.mjs', 'settings.mjs', 'client.mjs', 'integration.mjs', 'v112-regressions.mjs']
 
 let failed = 0
 for (const name of cases) {

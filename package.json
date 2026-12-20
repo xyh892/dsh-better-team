@@ -1,7 +1,7 @@
 {
   "name": "dsh-better-team",
-  "version": "1.1.1",
-  "description": "Repairs the failure modes of DeepSeek Harness Agent Teams: stopping cascades to the subagent tree, a parent turn waits for its children, dead members are revived, stuck task owners are released, model quota exhaustion reroutes the whole tree, and a global request gate prevents rate-limit storms.",
+  "version": "1.1.2",
+  "description": "Repairs the failure modes of DeepSeek Harness Agent Teams: stopping cascades to the subagent tree, a parent turn waits for its children, dead members are revived, stuck task owners are released, model quota exhaustion reroutes the whole tree, and a global request gate prevents rate-limit storms. v1.1.2 fixes parent-stop revival, ordered per-tree fallback with auto-resume, structured error classification, aborted-child reminders, and cancellable hard-cap gating.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "icon.svg",
     "cordis.patch.yml",
     "README.md",
+    "CHANGELOG.md",
     "PUBLISH.md"
   ],
   "dsh": {
@@ -43,6 +44,7 @@
     "orchestration"
   ],
   "scripts": {
-    "test": "node test/run-all.mjs"
+    "test": "node test/run-all.mjs",
+    "publish:github": "node scripts/publish-github.mjs --apply"
   }
 }

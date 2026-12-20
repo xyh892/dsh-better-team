@@ -1,23 +1,27 @@
 /**
- * 只用 api.github.com 把插件发布到 GitHub（绕开连不上的 github.com:443）。
+ * 把 dsh-better-team 发布到 GitHub（一次提交 + 标签 + Release + tgz 附件）。
  *
- * 为什么不用 git push：这台机器连不上 github.com 的 443，但 api.github.com 通。
- * 所以建仓库、提交文件、打 tag 全部走 REST API。
+ * 为什么不用 git push：本机 github.com:443 可能连不上，但 api.github.com / uploads.github.com 可用。
+ * 所以走 GitHub REST API（Git Data API 建一棵完整 tree，再建一个 commit，更新 main）。
+ *
+ * 凭证（自动解析，不写盘、不打印）：
+ *   --token 参数 → 环境变量 GITHUB_TOKEN → ~/.dsh-gh-token → 本机 GitHub CLI 的钥匙串登录态
+ *   `gh auth token --hostname github.com`。
+ * 也就是说：只要本机 `gh auth status` 显示已登录，这个脚本就能直接发布，不需要再手工贴 token。
  *
  * 用法：
- *   node scripts/publish-github.mjs                 # 只看要做什么（不写远端）
- *   node scripts/publish-github.mjs --apply         # 真发布
- *   node scripts/publish-github.mjs --apply --repo dsh-better-team
- *
- * Token 读取顺序：--token 参数 → 环境变量 GITHUB_TOKEN → 文件 ~/.dsh-gh-token
- * （token 只用一次，不会写进任何文件）
+ *   node scripts/publish-github.mjs                 # 干跑：看会提交哪些文件、tag/Release 计划
+ *   node scripts/publish-github.mjs --apply         # 真发布（默认 repo=dsh-better-team，tag=v<package.version>）
+ *   node scripts/publish-github.mjs --apply --tag v1.1.2 --asset D:/探索/dsh-better-team-1.1.2.tgz
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, dirname } from 'node:path'
+import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs'
+import { join, relative, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
+import { execFileSync } from 'node:child_process'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const API = 'https://api.github.com'
 
 function arg(name, fallback) {
@@ -26,48 +30,85 @@ function arg(name, fallback) {
 }
 const APPLY = process.argv.includes('--apply')
 const REPO = arg('repo', 'dsh-better-team')
+const TAG = arg('tag', `v${pkg.version}`)
+const ASSET = arg('asset', join(dirname(root), `${pkg.name}-${pkg.version}.tgz`))
 
-function token() {
-  if (arg('token', '')) return arg('token', '')
-  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN
+function ghKeyringToken() {
   try {
-    return readFileSync(join(homedir(), '.dsh-gh-token'), 'utf8').trim()
+    const out = execFileSync('gh', ['auth', 'token', '--hostname', 'github.com'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 10000,
+      windowsHide: true,
+    }).trim()
+    return out || ''
   } catch {
     return ''
   }
 }
 
-const TOKEN = token()
+function resolveToken() {
+  if (arg('token', '')) return { token: arg('token', ''), from: '--token' }
+  if (process.env.GITHUB_TOKEN) return { token: process.env.GITHUB_TOKEN, from: 'GITHUB_TOKEN' }
+  try {
+    const saved = readFileSync(join(homedir(), '.dsh-gh-token'), 'utf8').trim()
+    if (saved) return { token: saved, from: '~/.dsh-gh-token' }
+  } catch {}
+  const gh = ghKeyringToken()
+  if (gh) return { token: gh, from: 'gh auth token（系统钥匙串登录态）' }
+  return { token: '', from: 'none' }
+}
+
+const CRED = resolveToken()
+const TOKEN = CRED.token
 if (!TOKEN) {
-  console.error('缺少 token：用 --token、GITHUB_TOKEN，或写进 ~/.dsh-gh-token')
+  console.error('缺少 token：用 --token、GITHUB_TOKEN、~/.dsh-gh-token，或先用 GitHub CLI 登录（gh auth login）。')
   process.exit(1)
 }
 
+function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)) }
+
 async function api(path, options = {}) {
-  const response = await fetch(API + path, {
-    method: options.method || 'GET',
-    headers: {
-      authorization: `Bearer ${TOKEN}`,
-      accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28',
-      'user-agent': 'dsh-better-team-publisher',
-      ...(options.body ? { 'content-type': 'application/json' } : {}),
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  })
-  const text = await response.text()
-  let data
-  try { data = text ? JSON.parse(text) : {} } catch { data = { raw: text } }
-  if (!response.ok) {
+  const url = path.startsWith('http') ? path : API + path
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const response = await fetch(url, {
+      method: options.method || 'GET',
+      headers: {
+        authorization: `Bearer ${TOKEN}`,
+        accept: 'application/vnd.github+json',
+        'x-github-api-version': '2022-11-28',
+        'user-agent': 'dsh-better-team-publisher',
+        ...(options.body && !(options.body instanceof Buffer) && typeof options.body !== 'string'
+          ? { 'content-type': 'application/json' }
+          : {}),
+        ...(options.headers || {}),
+      },
+      body: options.body === undefined
+        ? undefined
+        : Buffer.isBuffer(options.body)
+          ? options.body
+          : typeof options.body === 'string'
+            ? options.body
+            : JSON.stringify(options.body),
+    })
+    const text = await response.text()
+    let data
+    try { data = text ? JSON.parse(text) : {} } catch { data = { raw: text } }
+    if (response.ok) return data
+    // 暂时性 5xx/限流：有限重试；401/403 权限问题不盲目重试太多次。
+    if ((response.status >= 500 || response.status === 429) && attempt < 3) {
+      await sleep(800 * attempt)
+      continue
+    }
     const message = data && data.message ? data.message : text.slice(0, 200)
-    const error = new Error(`${options.method || 'GET'} ${path} → ${response.status} ${message}`)
+    const error = new Error(`${options.method || 'GET'} ${url} → ${response.status} ${message}`)
     error.status = response.status
     throw error
   }
-  return data
+  throw new Error('unreachable')
 }
 
-/** 要发布的文件：仓库里除 .git / node_modules / tgz 之外的全部。 */
+/** 要发布的文件：仓库里除 .git / node_modules / tgz 之外的全部（与仓库历史做法一致）。 */
 function listFiles(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (name === '.git' || name === 'node_modules') continue
@@ -79,13 +120,54 @@ function listFiles(dir, out = []) {
   return out
 }
 
+/** 取 CHANGELOG 里当前版本的变更作为 Release 说明。 */
+function releaseNotes() {
+  try {
+    const lines = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split(/\r?\n/)
+    const start = lines.findIndex((line) => line.startsWith(`## ${pkg.version}`))
+    if (start < 0) return `Release ${TAG}`
+    const out = []
+    for (let i = start + 1; i < lines.length; i += 1) {
+      if (lines[i].startsWith('## ')) break
+      out.push(lines[i])
+    }
+    return out.join('\n').trim() || `Release ${TAG}`
+  } catch {
+    return `Release ${TAG}`
+  }
+}
+
+async function uploadAsset(release, assetPath) {
+  const name = basename(assetPath)
+  const bytes = readFileSync(assetPath)
+  // 同名附件已存在：先删旧的重传，保证重复执行也能成功。
+  const existing = await api(`/releases/${release.id}/assets?per_page=100`)
+  for (const item of existing || []) {
+    if (item && item.name === name) {
+      console.log(`  删除旧附件 ${name}（id=${item.id}）`)
+      await api(`/releases/assets/${item.id}`, { method: 'DELETE' })
+    }
+  }
+  const uploadUrl = String(release.upload_url || '').replace(/\{.*$/, '')
+  if (!uploadUrl) throw new Error('Release 没有 upload_url')
+  const sep = uploadUrl.includes('?') ? '&' : '?'
+  return api(`${uploadUrl}${sep}name=${encodeURIComponent(name)}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/gzip', 'content-length': String(bytes.length) },
+    body: bytes,
+  })
+}
+
 async function main() {
+  console.log(`凭证来源：${CRED.from}`)
   const me = await api('/user')
   console.log(`token 属于：${me.login}`)
 
   const files = listFiles(root)
   console.log(`仓库根目录：${root}`)
-  console.log(`要提交 ${files.length} 个文件`)
+  console.log(`要提交 ${files.length} 个文件；目标 tag：${TAG}；版本：${pkg.version}`)
+  for (const file of files) console.log(`  - ${relative(root, file).replace(/\\/g, '/')}`)
+  console.log(`Release 附件：${existsSync(ASSET) ? ASSET : '（未找到，将不传附件）'}`)
 
   let repo
   try {
@@ -111,37 +193,126 @@ async function main() {
   }
 
   if (!APPLY) {
-    console.log('\n（试运行）要写的内容：')
-    for (const file of files) console.log(`  ${relative(root, file)}`)
-    console.log('\n加 --apply 才会真的写进 GitHub。')
+    console.log('\n（试运行）加 --apply 才会真的写进 GitHub：建 tree → 建 commit → 更新 main → 打 tag → 建/更新 Release → 传附件。')
     return
   }
 
-  // 逐个文件 PUT（内容 API）。已存在的先取 sha，才能覆盖。
-  let lastCommit = null
-  for (const file of files) {
-    const path = relative(root, file).replace(/\\/g, '/')
-    const content = readFileSync(file).toString('base64')
-    let body = { message: `add ${path}`, content }
-    try {
-      const existing = await api(`/repos/${me.login}/${REPO}/contents/${encodeURIComponent(path)}`)
-      if (existing && existing.sha) body = { ...body, sha: existing.sha, message: `update ${path}` }
-    } catch (error) {
-      if (error.status !== 404) throw error
-    }
-    const result = await api(`/repos/${me.login}/${REPO}/contents/${encodeURIComponent(path)}`, {
-      method: 'PUT',
-      body,
-    })
-    lastCommit = result.commit && result.commit.sha ? result.commit.sha : lastCommit
-    console.log(`  ✓ ${path}`)
+  // 1) 读取远端当前 main 作为父提交（保留远端历史，不另起孤儿分支）。
+  let baseCommitSha = null
+  let baseTreeSha = null
+  try {
+    const ref = await api(`/repos/${me.login}/${REPO}/git/ref/heads/${repo.default_branch || 'main'}`)
+    baseCommitSha = ref.object.sha
+    const commit = await api(`/repos/${me.login}/${REPO}/git/commits/${baseCommitSha}`)
+    baseTreeSha = commit.tree.sha
+    console.log(`远端当前 main：${baseCommitSha}`)
+  } catch (error) {
+    if (error.status !== 404 && error.status !== 409) throw error
+    console.log('远端还是空仓库，将创建首个提交。')
   }
 
-  // 市场索引要的是"固定提交"：把最后一个提交号记下来。
-  console.log(`\n最新提交：${lastCommit || '（无）'}`)
-  console.log(`仓库地址：https://github.com/${me.login}/${REPO}`)
-  console.log('\n把下面这行写进 market/index.json 的 source.commit：')
-  console.log(`  ${lastCommit}`)
+  // 2) 用本地全部文件建一棵完整 tree（inline content，不逐个 blob 调用）。
+  const tree = files.map((file) => {
+    const path = relative(root, file).replace(/\\/g, '/')
+    return { path, mode: '100644', type: 'blob', content: readFileSync(file, 'utf8') }
+  })
+  const createdTree = await api(`/repos/${me.login}/${REPO}/git/trees`, {
+    method: 'POST',
+    body: { tree },
+  })
+  console.log(`已建 tree：${createdTree.sha}`)
+
+  // 3) 内容没变且 tag/release 已存在时也允许继续（幂等重跑：只刷新 release/附件）。
+  let commitSha = baseCommitSha
+  if (!baseTreeSha || baseTreeSha !== createdTree.sha) {
+    const createdCommit = await api(`/repos/${me.login}/${REPO}/git/commits`, {
+      method: 'POST',
+      body: {
+        message: `release: ${TAG}（dsh-better-team ${pkg.version}）\n\n${releaseNotes().split('\n')[0] || ''}`.trim(),
+        tree: createdTree.sha,
+        parents: baseCommitSha ? [baseCommitSha] : [],
+      },
+    })
+    commitSha = createdCommit.sha
+    if (baseCommitSha) {
+      await api(`/repos/${me.login}/${REPO}/git/refs/heads/${repo.default_branch || 'main'}`, {
+        method: 'PATCH',
+        body: { sha: commitSha, force: false },
+      })
+    } else {
+      await api(`/repos/${me.login}/${REPO}/git/refs`, {
+        method: 'POST',
+        body: { ref: `refs/heads/${repo.default_branch || 'main'}`, sha: commitSha },
+      })
+    }
+    console.log(`已更新 main → ${commitSha}`)
+  } else {
+    console.log('远端内容已与本地完全一致，跳过新提交。')
+  }
+
+  // 4) 标签：轻量 tag 指向新 commit；已存在则强制更新到本次提交。
+  let tagExists = false
+  try {
+    const existingTag = await api(`/repos/${me.login}/${REPO}/git/ref/tags/${encodeURIComponent(TAG)}`)
+    tagExists = true
+    if (existingTag.object && existingTag.object.sha !== commitSha) {
+      await api(`/repos/${me.login}/${REPO}/git/refs/tags/${encodeURIComponent(TAG)}`, {
+        method: 'PATCH',
+        body: { sha: commitSha, force: true },
+      })
+      console.log(`已移动已有 tag ${TAG} → ${commitSha}`)
+    } else {
+      console.log(`tag ${TAG} 已指向 ${commitSha}`)
+    }
+  } catch (error) {
+    if (error.status !== 404) throw error
+  }
+  if (!tagExists) {
+    await api(`/repos/${me.login}/${REPO}/git/refs`, {
+      method: 'POST',
+      body: { ref: `refs/tags/${TAG}`, sha: commitSha },
+    })
+    console.log(`已创建 tag ${TAG} → ${commitSha}`)
+  }
+
+  // 5) Release：存在则更新说明，不存在则创建。
+  let release
+  try {
+    release = await api(`/repos/${me.login}/${REPO}/releases/tags/${encodeURIComponent(TAG)}`)
+    release = await api(`/repos/${me.login}/${REPO}/releases/${release.id}`, {
+      method: 'PATCH',
+      body: { name: `${pkg.name} ${TAG}`, body: releaseNotes(), draft: false, prerelease: false },
+    })
+    console.log(`已更新 Release：${release.html_url}`)
+  } catch (error) {
+    if (error.status !== 404) throw error
+    release = await api(`/repos/${me.login}/${REPO}/releases`, {
+      method: 'POST',
+      body: {
+        tag_name: TAG,
+        target_commitish: commitSha,
+        name: `${pkg.name} ${TAG}`,
+        body: releaseNotes(),
+        draft: false,
+        prerelease: false,
+      },
+    })
+    console.log(`已创建 Release：${release.html_url}`)
+  }
+
+  // 6) 上传 tgz 附件。
+  if (existsSync(ASSET)) {
+    const uploaded = await uploadAsset(release, ASSET)
+    console.log(`已上传附件：${uploaded.name}（${uploaded.size} B）${uploaded.browser_download_url || ''}`)
+  } else {
+    console.log(`未找到安装包 ${ASSET}，跳过附件上传。`)
+  }
+
+  console.log('\n完成：')
+  console.log(`  仓库：https://github.com/${me.login}/${REPO}`)
+  console.log(`  提交：${commitSha}`)
+  console.log(`  Tag ：${TAG}`)
+  console.log(`  Release：${release.html_url}`)
 }
 
 main().catch((error) => {

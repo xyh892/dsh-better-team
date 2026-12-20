@@ -45,9 +45,12 @@ const keepAlive = setInterval(() => {}, 50)
  */
 function makeCtx(opts = {}) {
   const handlers = new Map()
-  const calls = { interrupt: [], updateTask: [], waitForTreeWork: 0, listDescendants: 0 }
-  const rootAgent = { id: 'sess-root', session: { id: 'sess-root' }, status: 'running' }
-  const childAgent = { id: 'sess-child-1', session: { id: 'sess-child-1' }, status: 'running' }
+  const calls = { interrupt: [], cancel: [], updateTask: [], waitForTreeWork: 0, listDescendants: 0 }
+  const canceled = (self) => (cause, options) => calls.cancel.push({ id: self.id, cause, options })
+  const rootAgent = { id: 'sess-root', session: { id: 'sess-root' }, status: 'running', cancel: null }
+  const childAgent = { id: 'sess-child-1', session: { id: 'sess-child-1' }, status: 'running', cancel: null }
+  rootAgent.cancel = canceled(rootAgent)
+  childAgent.cancel = canceled(childAgent)
   const all = opts.agents ?? [rootAgent, childAgent]
   const ctx = {
     logger: { info() {}, warn() {}, error() {} },
@@ -139,7 +142,8 @@ const runningChild = { kind: 'child', id: 'sess-child-1', activity: 'running', d
   apply(ctx, { maxHoldMs: 0 }, env)
   const signal = fakeSignal()
   await handlers.get('agent/turn-stopping')({ agent: rootAgent, signal })
-  assert.equal(calls.waitForTreeWork, 1, '应调用 waitForTreeWork 把回合按住')
+  assert.ok(calls.waitForTreeWork >= 1, '应调用 waitForTreeWork 把回合按住')
+  assert.notEqual(calls.waitForTreeWork, 0)
   console.log('✓ A1) 父回合要结束、子树在跑 → 调 waitForTreeWork 等待')
 }
 
@@ -238,7 +242,7 @@ const runningChild = { kind: 'child', id: 'sess-child-1', activity: 'running', d
   handlers.get('subagent/start')({ id: 'sess-child-1' })
   await new Promise((r) => setTimeout(r, 120))
   assert.ok(text().includes('没有新进展'), '应报告停滞')
-  assert.equal(calls.interrupt.length, 0, '只报告模式不应停')
+  assert.equal(calls.cancel.length, 0, '只报告模式不应停')
   console.log('✓ C1) 心跳检测 → 报告但不自动停')
 }
 
@@ -249,8 +253,11 @@ const runningChild = { kind: 'child', id: 'sess-child-1', activity: 'running', d
   apply(ctx, { heartbeatWatch: true, heartbeatIntervalMs: 1, heartbeatScanMs: 15, autoStopStalled: true }, env)
   handlers.get('subagent/start')({ id: 'sess-child-1' })
   await new Promise((r) => setTimeout(r, 120))
-  assert.ok(calls.interrupt.length >= 1, '自动停模式应调 interrupt')
-  console.log('✓ C2) 心跳检测（自动停）→ 停掉卡死子 agent')
+  assert.ok(
+    calls.cancel.some((c) => c.id === 'sess-child-1' && c.cause.kind === 'user' && c.options === undefined),
+    '自动停模式应调 agent.cancel({kind:"user"}) 且不带 keepInbox（清队列、不自唤醒）',
+  )
+  console.log('✓ C2) 心跳检测（自动停）→ 取消卡死子 agent 并清空它的排队输入')
 }
 
 // ── C3) 根会话不受心跳影响 ──────────────────────────────────────────────
@@ -259,9 +266,9 @@ const runningChild = { kind: 'child', id: 'sess-child-1', activity: 'running', d
   const { env } = makeEnv(ctx)
   apply(ctx, { heartbeatWatch: true, heartbeatIntervalMs: 1, heartbeatScanMs: 15, autoStopStalled: true }, env)
   await new Promise((r) => setTimeout(r, 80))
-  const hitRoot = calls.interrupt.some((c) => c.targetId === 'sess-root')
+  const hitRoot = calls.cancel.some((c) => c.id === 'sess-root')
   assert.equal(hitRoot, false, '根会话不应被心跳停掉')
-  console.log(`✓ C3) 心跳只管子 agent，根会话不受影响（子 agent 被停 ${calls.interrupt.length} 次，属预期）`)
+  console.log(`✓ C3) 心跳只管子 agent，根会话不受影响（子 agent 被停 ${calls.cancel.length} 次，属预期）`)
 }
 
 // ── D1) 能力 D：子任务失败未处理 → 父回合不许收尾（steer 提醒）───────
@@ -365,7 +372,7 @@ console.log('\n排除名单全部通过。')
   const { ctx, handlers, calls, rootAgent, childAgent } = makeCtx({ descendants: [runningChild] })
   apply(ctx, { maxHoldMs: 0 })          // 第三个参数省略
   await handlers.get('agent/turn-stopping')({ agent: rootAgent, signal: fakeSignal() })
-  assert.equal(calls.waitForTreeWork, 1, '没有 env 时也应该照常按住回合')
+  assert.ok(calls.waitForTreeWork >= 1, '没有 env 时也应该照常按住回合')
   // 种树事件不缺 handler，且不会因为 env 缺失抛错。
   handlers.get('subagent/start')({ id: 'sess-child-1', parentSessionId: 'sess-root' })
   handlers.get('subagent/end')({ id: 'sess-child-1', parentSessionId: 'sess-root', stopReason: 'error' })

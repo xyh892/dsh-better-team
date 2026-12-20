@@ -41,6 +41,8 @@
           rateLimitThreshold: 3
           applyToTree: true
           manualTarget: null
+          autoResume: true
+          switchCooldownMs: 1500
           probe: false
           rescueSessionPrefix: ''
           rescueText: '继续。之前的失败是因为额度/限流，现已切换模型。请从断点接着做，不要从头重来；如果有产物先落盘。'

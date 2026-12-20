@@ -81,7 +81,9 @@ function makeCtx(opts = {}) {
 
 /** 发一个 turn/end 事件，并等级联（异步）跑完。 */
 async function fire(handlers, session, kind) {
-  handlers.get('session/event')(session, { type: 'turn/end', data: { turn: 1, reason: { kind } } })
+  // v1.1.2：只有 user / parent 原因的 aborted 才级联（hook/disposed 不扩大范围）。
+  const reason = kind === 'aborted' ? { kind: 'aborted', reason: { kind: 'user' } } : { kind }
+  handlers.get('session/event')(session, { type: 'turn/end', data: { turn: 1, reason } })
   await new Promise((r) => setTimeout(r, 20))
 }
 
