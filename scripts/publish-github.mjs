@@ -145,7 +145,11 @@ async function uploadAsset(release, assetPath) {
   for (const item of existing || []) {
     if (item && item.name === name) {
       console.log(`  删除旧附件 ${name}（id=${item.id}）`)
-      await api(`/releases/assets/${item.id}`, { method: 'DELETE' })
+      // release.url 形如 https://api.github.com/repos/<owner>/<repo>/releases/<id>；
+      // 删除附件的正确路径是 /repos/<owner>/<repo>/releases/assets/<asset_id>。
+      const repoApi = String(release.url || '').replace(/\/releases\/[^/]+$/, '')
+      if (!repoApi) throw new Error('Release 缺少 url，无法定位附件')
+      await api(`${repoApi}/releases/assets/${item.id}`, { method: 'DELETE' })
     }
   }
   const uploadUrl = String(release.upload_url || '').replace(/\{.*$/, '')
