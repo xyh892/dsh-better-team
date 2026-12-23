@@ -68,6 +68,7 @@
     .btn.primary { background: linear-gradient(135deg, var(--blue2), #7c5cff); border-color: transparent; color: #fff; }
     .hero-art { background: linear-gradient(145deg, rgba(77,107,254,.16), rgba(15,23,42,.6)); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
     .hero-art img { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .demo-shot { display: block; width: 100%; max-width: 980px; margin: 16px auto 0; border-radius: 14px; border: 1px solid var(--line); }
     .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 46px; }
     .quick div { background: rgba(17,26,46,.7); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
     .quick strong { display: block; color: #fff; font-size: 15px; }
@@ -101,6 +102,7 @@
   <header>
     <div class="brand">DSH Better Team</div>
     <nav>
+      <a href="#demo">Demo</a>
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
@@ -133,6 +135,12 @@
       <div><strong>Works with DSH 0.3.0-rc.3</strong><span>Verified on a real host; 8 test files pass, including 18 v1.1.2 regressions.</span></div>
     </div>
 
+    <section id="demo">
+      <h2>From real DSH 0.3.0-rc.3 runtime logs</h2>
+      <p class="sub">Reconstructed animation of real log excerpts (not a screen recording): v1.1.2 mounts all four groups on rc.3; below that, a historical v1.1.1 subagent on the same host recovers from <code>RATE_LIMIT / HTTP 429 TPM</code> and reaches <code>completed</code> after about 16.7 s. Single-host observation, not a controlled benchmark.</p>
+      <img class="demo-shot" src="demo.gif" width="980" height="560" alt="Animated demo built from real DSH 0.3.0-rc.3 logs: v1.1.2 mounts stopTree, guard, revive and reroute; a historical v1.1.1 subagent gets a 429, is revived and completes">
+    </section>
+
     <section id="features">
       <h2>What it fixes in DSH Agent Teams</h2>
       <p class="sub">If you searched for “DSH subagents still running after stop”, “lead agent finished before subagents”, “429 / quota exhausted in DeepSeek Harness”, or “team task stuck in progress”, this plugin targets exactly those failure modes.</p>
@@ -142,7 +150,7 @@
         <div class="card"><h3><span class="tag">guard</span> Failure visibility</h3><p>Failed descendants (including grandchildren) are flagged to the lead before final delivery. User-aborted children are not treated as failures.</p></div>
         <div class="card"><h3><span class="tag">revive</span> Failed-member recovery</h3><p>Whole failed subagent turns are retried with backoff for retryable DSH error codes. Quota, auth and config hard failures are not retried. The parent is notified every time.</p></div>
         <div class="card"><h3><span class="tag">reroute</span> Quota / 429 fallback</h3><p>On quota exhaustion or repeated rate-limit failure, move the tree to the fallback models you chose and resume the failed agent. Bad targets are skipped; no loop.</p></div>
-        <div class="card"><h3><span class="tag">guard · revive</span> Task rescue &amp; gate</h3><p>Stuck team tasks owned by gone members are released via the Lead. A hard global in-flight request cap prevents 429 storms and honours cancellation.</p></div>
+        <div class="card"><h3><span class="tag">guard · revive</span> Task rescue &amp; gate</h3><p>Stuck team tasks owned by gone members are released via the Lead. A hard global in-flight request cap queues excess calls to avoid hitting provider limits with a burst, and honours cancellation.</p></div>
       </div>
     </section>
 
@@ -158,7 +166,7 @@
         </div>
         <div class="step">
           <h3>Web / CLI profile</h3>
-          <p>Install from the npm registry:</p>
+          <p>Install from the npm registry (currently <strong>1.1.1</strong>; the v1.1.2 npm publish is pending — use the GitHub repo or release tarball for v1.1.2):</p>
           <pre><code>dsh plugin --profile web add dsh-better-team</code></pre>
           <p>After installing, confirm <strong>Better Team / 更好的智能团队</strong> is enabled on the Plugins page. See the <a href="https://github.com/xyh892/dsh-better-team#install">README</a> for fallback-model selection and full configuration.</p>
         </div>

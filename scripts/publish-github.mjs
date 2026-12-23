@@ -12,6 +12,7 @@
  * 用法：
  *   node scripts/publish-github.mjs                 # 干跑：看会提交哪些文件、tag/Release 计划
  *   node scripts/publish-github.mjs --apply         # 真发布（默认 repo=dsh-better-team，tag=v<package.version>）
+ *   node scripts/publish-github.mjs --apply --main-only  # 只更新 main；不动已有 tag / Release / 附件（发版后的文档修正用）
  *   node scripts/publish-github.mjs --apply --tag v1.1.2 --asset D:/探索/dsh-better-team-1.1.2.tgz
  */
 import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs'
@@ -29,6 +30,7 @@ function arg(name, fallback) {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback
 }
 const APPLY = process.argv.includes('--apply')
+const MAIN_ONLY = process.argv.includes('--main-only')
 const REPO = arg('repo', 'dsh-better-team')
 const TAG = arg('tag', `v${pkg.version}`)
 const ASSET = arg('asset', join(dirname(root), `${pkg.name}-${pkg.version}.tgz`))
@@ -198,7 +200,8 @@ async function main() {
   }
 
   if (!APPLY) {
-    console.log('\n（试运行）加 --apply 才会真的写进 GitHub：建 tree → 建 commit → 更新 main → 打 tag → 建/更新 Release → 传附件。')
+    console.log('\n（试运行）加 --apply 才会真的写进 GitHub：建 tree → 建 commit → 更新 main → 打 tag → 建/更新 Release → 传附件。'
+      + (MAIN_ONLY ? '（--main-only：只更新 main，不碰 tag/Release）' : ''))
     return
   }
 
@@ -267,6 +270,11 @@ async function main() {
     console.log(`已更新 main → ${commitSha}`)
   } else {
     console.log('远端内容已与本地完全一致，跳过新提交。')
+  }
+
+  if (MAIN_ONLY) {
+    console.log(`--main-only：已确保 main 指向本地内容（${commitSha}）；保留 ${TAG} 的 tag / Release / 附件不动。`)
+    return
   }
 
   // 4) 标签：轻量 tag 指向新 commit；已存在则强制更新到本次提交。

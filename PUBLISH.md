@@ -6,7 +6,7 @@
 
 | 版本 / 渠道 | 状态 | 说明 |
 |---|---|---|
-| GitHub `v1.1.2` | **已发布** | main、tag、Release、安装包 tgz 附件均已上线；发布提交见 GitHub main HEAD。2026-12-23 为同步 README/说明/包元数据/PNG 预览与发布脚本修复，tag 与 Release 附件随文档级更新多次刷新；`lib/` 与 `test/` 运行代码未变。 |
+| GitHub `v1.1.2` | **已发布** | tag `v1.1.2`、Release 与附件已同步到 2026-12-23 最终的文档/元数据清理提交（移除已撤销的第三方投递引用、新增演示 GIF；`lib/` 与 `test/` 运行代码自 v1.1.2 首次发布后未变）；之后不再移动该 tag。发布新版本请递增版本号。 |
 | GitHub `v1.1.1` | 已发布（旧版） | Release 仍保留。 |
 | npm `1.1.1` | 已发布（旧版，`latest`） | npm `1.1.2` 尚未上传：本机 `~/.npmrc` 的 npm token 被 registry 拒绝（`npm whoami` 401，需维护者重新登录 npm 后执行 `npm publish`）。GitHub 发布不依赖 npm。 |
 | 市场索引 raw（main） | 在线，仍指向 npm 1.1.1 | 等 npm 真正有 1.1.2 后再重建索引，避免指向不存在的 npm 版本。 |
@@ -22,10 +22,7 @@
 | 市场索引 | https://raw.githubusercontent.com/xyh892/dsh-better-team/main/market/index.json |
 | 产品页 | https://xyh892.github.io/dsh-better-team/ |
 | 官方社区展示帖 | https://github.com/deepseek-ai/deepseek-harness/discussions/16402 |
-| awesome-dsh-plugin 收录 PR | https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25895 |
-| dshbase 收录 issue | https://github.com/ylwl1997/dshbase/issues/380 |
-| dsh-plugin.org 收录 issue | https://github.com/dshplugin/dsh-plugin-hub/issues/1269 |
-| dsh.so 提交 | 已通过官方 Submit 页面提交，后台待审；无公开可催入口 |
+| 第三方目录/列表投递 | **已全部撤销（2026-12-23）**；本仓库不再向第三方仓库提 PR/Issue、不再 fork、不再向目录站提交。只保留上面的官方社区展示帖。 |
 
 本机 `desktop` profile 用 `link:D:/探索/dsh-better-team` 直接加载本地源码；**本机修复不需要等 npm 发布**。
 
@@ -40,7 +37,7 @@ npm run publish:github
 
 1. **自动拿凭证**：依次尝试 `--token` → `GITHUB_TOKEN` → `~/.dsh-gh-token` → **本机 GitHub CLI 的钥匙串登录态**（`gh auth token --hostname github.com`）。token 只在内存中使用，不打印、不写文件。
 2. 本机 `github.com:443` 访问不稳定，所以**不走 `git push`**，而是走能通的 `api.github.com`：用 Git Data API 把本地全部文件建成一棵完整 tree → 建一个以远端 main 当前 HEAD 为父的提交 → 快进更新 `main`。
-3. 创建/移动 tag `v<package.version>`（默认 `v1.1.2`）。
+3. 发布**新版本**时创建 tag `v<package.version>`；发版后的纯文档修正可以用 `node scripts/publish-github.mjs --apply --main-only` 只更新 `main`，不移动已有 tag / Release / 附件。
 4. 创建或更新同名 Release，说明取 `CHANGELOG.md` 中当前版本一节。
 5. 找到/上传 `../dsh-better-team-<version>.tgz`（同目录上一级，即 `D:\探索\dsh-better-team-1.1.2.tgz`）为 Release 附件；同名旧附件会先删再传，所以**可以重复执行**（幂等）。
 6. 同一份本地内容会得到同一棵 tree；如果远端内容已一致，只刷新 tag/Release/附件，不制造空提交。
@@ -62,7 +59,7 @@ git push origin main --tags
 ```bash
 cd /d/探索/dsh-better-team
 npm test                       # 8 个测试文件全部 PASS（含 v112-regressions 18 条）
-npm pack --dry-run             # 看打包清单（当前 27 个文件，含 CHANGELOG、docs 产品页与 PNG 社交预览）
+npm pack --dry-run             # 看打包清单（当前 28 个文件，含 CHANGELOG、docs 产品页、PNG 社交预览与演示 GIF）
 npm login                      # 目前 ~/.npmrc token 401，需要重新登录维护者 npm 账号
 npm publish --access public    # 发布 1.1.2
 npm view dsh-better-team version   # 应返回 1.1.2

@@ -15,6 +15,10 @@
 
 ![DSH Better Team overview: a lead agent connected to its members, a request gate, and a recovery loop](https://raw.githubusercontent.com/xyh892/dsh-better-team/main/docs/preview.svg)
 
+![DSH Better Team demo GIF built from real DSH 0.3.0-rc.3 runtime logs: v1.1.2 loads all four groups, and a historical v1.1.1 subagent recovers from a RATE_LIMIT error and completes](docs/demo.gif)
+
+*Demo GIF above is a reconstructed animation of real runtime-log excerpts (not a screen recording or controlled benchmark): the v1.1.2 mount log on DSH Desktop 0.3.0-rc.3, plus a historical v1.1.1 revival on the same rc.3 host (2026-12-20). 上面是真实运行时日志摘录重建的演示 GIF（不是录屏/对照实验）。*
+
 <a id="english"></a>
 ## English
 
@@ -83,7 +87,7 @@ Descriptions of other community projects are brief summaries of their public REA
 | Release tarball v1.1.2 | `https://github.com/xyh892/dsh-better-team/releases/download/v1.1.2/dsh-better-team-1.1.2.tgz` |
 | Local checkout | absolute path of the package directory |
 
-The npm registry currently serves **1.1.1**; GitHub `main` / Release **v1.1.2** is the newest build. For the latest version use the GitHub repository, release tarball, or local checkout. `dsh-better-team@1.1.2` will be published to npm when the maintainer's npm session is refreshed.
+The npm registry currently serves **1.1.1**; GitHub `main` / Release **v1.1.2** is the newest build. For the latest version use the GitHub repository, release tarball, or local checkout. The v1.1.2 npm publish is still pending, so npm remains on 1.1.1 for now.
 
 **Web / CLI:**
 
@@ -163,7 +167,7 @@ After installation, open Plugins and confirm **Better Team / 更好的智能团�
 
 **How do I uninstall?** Remove the plugin in DSH's Plugins page (or uninstall it from the profile). No official files were modified. If you added fallback choices in the plugin page, you may optionally delete `$DSH_HOME/storages/better-team/settings.json`.
 
-**Why is npm 1.1.1 while GitHub is 1.1.2?** The v1.1.2 fix release is published on GitHub first; the npm registry still holds the previous 1.1.1 build until the npm publish session is refreshed. Source on GitHub `main` is v1.1.2 and is the recommended install for the latest fixes.
+**Why is npm 1.1.1 while GitHub is 1.1.2?** The v1.1.2 fix release is published on GitHub first; the npm registry still holds the previous 1.1.1 build because the v1.1.2 npm publish is still pending. Source on GitHub `main` is v1.1.2 and is the recommended install for the latest fixes.
 
 **Which models does fallback work with?** Any provider/model that DSH can resolve and validate via its normal LLM routing. You choose from providers already configured on your machine. The plugin does not bundle API keys or provider accounts.
 
@@ -432,7 +436,7 @@ v1.1.2 起：停止父/根会话会撤销整棵子树（含孙辈）所有待执
 不修改任何官方包，插件页移除即可还原官方行为。可选择删除 `$DSH_HOME/storages/better-team/settings.json`（你在插件页保存的备用链）。`excludeSessions`/配置在 profile 你的 patch 里，自己保留或删掉。
 
 **为什么 GitHub 是 v1.1.2，npm 搜到还是 1.1.1？**
-v1.1.2 先发布在 GitHub（main / tag / Release/tgz）；npm 上 1.1.2 要等维护者刷新 npm 登录后补发。装最新版优先用 GitHub 仓库或 Release tgz。
+v1.1.2 先发布在 GitHub（main / tag / Release/tgz）；v1.1.2 的 npm 发布尚未完成，npm registry 上仍是 1.1.1。装最新版优先用 GitHub 仓库或 Release tgz。
 
 **支持哪些模型做备用链？**
 任何你本机 DSH 已配置、能通过 `resolveCallConfig` 校验的 provider/model。插件不内置任何 API Key，也不会替你开通账号。
@@ -478,13 +482,7 @@ cd dsh-better-team
 npm test          # 8 个测试文件，纯 Node，不需要启动 DSH
 ```
 
-欢迎在 GitHub Issues 报告问题，附上 DSH 版本、插件版本、相关日志/复现步骤（请先删掉凭据）。项目采用 MIT 许可；“DeepSeek / DeepSeek Harness / DSH / Agent Teams”仅用于说明兼容对象，相关商标归其权利人所有。
-
-### 收录授权 / Listing authorization
-
-This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
-
-本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+欢迎在 GitHub Issues 报告问题，附上 DSH 版本、插件版本、相关日志/复现步骤（请先删掉凭据）。也欢迎在官方仓库的 [Show Your Plugins! 展示帖 #16402](https://github.com/deepseek-ai/deepseek-harness/discussions/16402) 交流使用体验。项目采用 MIT 许可；“DeepSeek / DeepSeek Harness / DSH / Agent Teams”仅用于说明兼容对象，相关商标归其权利人所有。
 
 ## 许可
 
