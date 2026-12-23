@@ -2,7 +2,7 @@
 
 > 这份是什么：发布状态与一条命令发布的方法。写给本机主人与以后维护的人；功能说明看 [README.md](README.md)，变更看 [CHANGELOG.md](CHANGELOG.md)。
 
-## 当前状态（2026-12-20）
+## 当前状态（2026-12-23）
 
 | 版本 / 渠道 | 状态 | 说明 |
 |---|---|---|
@@ -10,6 +10,7 @@
 | GitHub `v1.1.1` | 已发布（旧版） | Release 仍保留。 |
 | npm `1.1.1` | 已发布（旧版，`latest`） | npm `1.1.2` 尚未上传：本机 `~/.npmrc` 的 npm token 被 registry 拒绝（`npm whoami` 401，需维护者重新登录 npm 后执行 `npm publish`）。GitHub 发布不依赖 npm。 |
 | 市场索引 raw（main） | 在线，仍指向 npm 1.1.1 | 等 npm 真正有 1.1.2 后再重建索引，避免指向不存在的 npm 版本。 |
+| GitHub Pages 产品页 | 在线（built） | <https://xyh892.github.io/dsh-better-team/> ，源码在 `docs/index.html` + `docs/preview.svg`，由 main `/docs` 发布。 |
 
 | 东西 | 地址 |
 |---|---|
@@ -19,6 +20,12 @@
 | 安装包 v1.1.2 | https://github.com/xyh892/dsh-better-team/releases/download/v1.1.2/dsh-better-team-1.1.2.tgz |
 | Release v1.1.1（旧） | https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.1 |
 | 市场索引 | https://raw.githubusercontent.com/xyh892/dsh-better-team/main/market/index.json |
+| 产品页 | https://xyh892.github.io/dsh-better-team/ |
+| 官方社区展示帖 | https://github.com/deepseek-ai/deepseek-harness/discussions/16402 |
+| awesome-dsh-plugin 收录 PR | https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/25895 |
+| dshbase 收录 issue | https://github.com/ylwl1997/dshbase/issues/380 |
+| dsh-plugin.org 收录 issue | https://github.com/dshplugin/dsh-plugin-hub/issues/1269 |
+| dsh.so 提交 | 已通过官方 Submit 页面提交，后台待审；无公开可催入口 |
 
 本机 `desktop` profile 用 `link:D:/探索/dsh-better-team` 直接加载本地源码；**本机修复不需要等 npm 发布**。
 
@@ -61,10 +68,12 @@ npm publish --access public    # 发布 1.1.2
 npm view dsh-better-team version   # 应返回 1.1.2
 ```
 
-npm 真正有 1.1.2 后重建并提交市场索引（当前索引 1.1.1 仍合法）：
+npm 真正有 1.1.2 后重建并提交市场索引（当前索引 1.1.1 仍合法；在 npm 仍为 1.1.1 期间需显式 `--version 1.1.1`，否则生成器会误写成未发布的 1.1.2）：
 
 ```bash
-node market/build-index.mjs --type npm --homepage https://github.com/xyh892/dsh-better-team
+# npm 仍 1.1.1 时：
+node market/build-index.mjs --type npm --version 1.1.1 --timestamp 1797179937 --homepage https://github.com/xyh892/dsh-better-team
+# npm 真正发布 1.1.2 后去掉 --version/--timestamp 覆盖即可用 package.json 版本
 node market/check-market.mjs
 # 然后把 market/index.json 的改动提交到本地并运行 npm run publish:github 同步到远端
 ```

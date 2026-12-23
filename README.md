@@ -7,8 +7,11 @@
 [![npm](https://img.shields.io/npm/v/dsh-better-team?label=npm&color=cb3837)](https://www.npmjs.com/package/dsh-better-team)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.1-4d6bfe)](package.json)
+[![Website](https://img.shields.io/badge/Website-DSH%20Better%20Team-4d6bfe)](https://xyh892.github.io/dsh-better-team/)
 
 [English](#english) · [简体中文](#chinese)
+
+🌐 **Project page / 产品页:** <https://xyh892.github.io/dsh-better-team/>
 
 ![DSH Better Team overview: a lead agent connected to its members, a request gate, and a recovery loop](https://raw.githubusercontent.com/xyh892/dsh-better-team/main/docs/preview.svg)
 

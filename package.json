@@ -3,7 +3,7 @@
   "version": "1.1.2",
   "description": "DSH plugin for DeepSeek Harness Agent Teams: cascade stop, parent-turn wait, failed subagent revive, 429/quota model fallback, stuck-task rescue and request gate. DSH 智能团队增强插件。",
   "license": "MIT",
-  "homepage": "https://github.com/xyh892/dsh-better-team#readme",
+  "homepage": "https://xyh892.github.io/dsh-better-team/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xyh892/dsh-better-team.git"
