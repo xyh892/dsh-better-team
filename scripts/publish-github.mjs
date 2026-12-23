@@ -216,11 +216,25 @@ async function main() {
     console.log('远端还是空仓库，将创建首个提交。')
   }
 
-  // 2) 用本地全部文件建一棵完整 tree（inline content，不逐个 blob 调用）。
-  const tree = files.map((file) => {
+  // 2) 用本地全部文件建一棵完整 tree。
+  //    文本文件可以 inline content；二进制（PNG 等）必须先走 /git/blobs 的 base64，
+  //    否则按 UTF-8 读取会把 0x89 等非法序列替换成 U+FFFD，提交进 Git 的图片就坏了。
+  const tree = []
+  for (const file of files) {
     const path = relative(root, file).replace(/\\/g, '/')
-    return { path, mode: '100644', type: 'blob', content: readFileSync(file, 'utf8') }
-  })
+    const bytes = readFileSync(file)
+    const binary = bytes.includes(0) || !Buffer.from(bytes.toString('utf8'), 'utf8').equals(bytes)
+    if (binary) {
+      const blob = await api(`/repos/${me.login}/${REPO}/git/blobs`, {
+        method: 'POST',
+        body: { content: bytes.toString('base64'), encoding: 'base64' },
+      })
+      tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha })
+      console.log(`  binary blob ${path} → ${blob.sha.slice(0, 12)}`)
+    } else {
+      tree.push({ path, mode: '100644', type: 'blob', content: bytes.toString('utf8') })
+    }
+  }
   const createdTree = await api(`/repos/${me.login}/${REPO}/git/trees`, {
     method: 'POST',
     body: { tree },
