@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DSH Better Team — DeepSeek Harness (DSH) Agent Teams enhancement plugin</title>
   <meta name="description" content="DSH Better Team is an open-source MIT plugin for DeepSeek Harness (DSH) Agent Teams: cascade stop, parent-turn wait, failed subagent revive, quota/429 model fallback, stuck-task rescue, and a concurrency gate. DSH 智能团队增强插件。">
-  <meta name="keywords" content="DSH plugin, DeepSeek Harness plugin, DeepSeek Harness Agent Teams, DSH Agent Teams, subagent orchestration, multi-agent, quota fallback, 429 rate limit, subagent revive, DSH 插件, DeepSeek Harness 插件, 智能体团队, 子智能体, 多智能体编排, 备用模型">
   <meta name="author" content="xyh892 and DSH Better Team contributors">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://xyh892.github.io/dsh-better-team/">
-  <link rel="icon" href="https://raw.githubusercontent.com/xyh892/dsh-better-team/main/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DSH Better Team">
   <meta property="og:title" content="DSH Better Team — DeepSeek Harness Agent Teams enhancement plugin">
   <meta property="og:description" content="Make DeepSeek Harness Agent Teams stop cleanly, wait for subagents, recover from 429/quota failures, and release stuck tasks. Open source, MIT.">
   <meta property="og:url" content="https://xyh892.github.io/dsh-better-team/">
-  <meta property="og:image" content="https://xyh892.github.io/dsh-better-team/preview.svg">
+  <meta property="og:image" content="https://xyh892.github.io/dsh-better-team/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="DSH Better Team — DeepSeek Harness Agent Teams enhancement plugin">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://xyh892.github.io/dsh-better-team/social-preview.png">
   <meta name="twitter:title" content="DSH Better Team — DeepSeek Harness Agent Teams plugin">
   <meta name="twitter:description" content="Cascade stop, parent-turn wait, subagent revive, quota/429 model fallback, stuck-task rescue and request gate for DSH Agent Teams.">
   <script type="application/ld+json">
@@ -39,8 +43,7 @@
     "sameAs": [
       "https://github.com/xyh892/dsh-better-team",
       "https://www.npmjs.com/package/dsh-better-team"
-    ],
-    "keywords": "DSH plugin, DeepSeek Harness plugin, Agent Teams, subagents, multi-agent orchestration, quota fallback, rate limit"
+    ]
   }
   </script>
   <style>
@@ -167,9 +170,9 @@
         <h2>Verified, not just advertised</h2>
         <ul>
           <li>DSH Desktop <strong>0.3.0-rc.3</strong>: v1.1.2 loads as an active bundle with all four groups <code>on</code> and no mount warnings/errors.</li>
-          <li>Real rc.3 sessions: <strong>5 of 5</strong> distinct subagents that had exhausted official request retries with <code>RATE_LIMIT / HTTP 429 TPM</code> were revived and later reached <code>completed</code>.</li>
-          <li>Real rc.3 stop event: five running children ended <code>aborted(parent)</code> within 7–10 ms after the root ended <code>aborted(user)</code>.</li>
-          <li><code>npm test</code>: 8 test files pass, including 18 dedicated v1.1.2 regression checks.</li>
+          <li>Historical <strong>v1.1.1</strong> sessions on the same rc.3 host: <strong>5 of 5</strong> distinct subagents that had exhausted official request retries with <code>RATE_LIMIT / HTTP 429 TPM</code> were revived and later reached <code>completed</code> (single-host observation).</li>
+          <li>Historical v1.1.1 stop observation (2026-12-17, strong indirect evidence): five running children ended <code>aborted(parent)</code> within 7–10 ms after the root ended <code>aborted(user)</code>.</li>
+          <li><code>npm test</code>: 8 test files pass, including 18 v1.1.2 regression checks on the real modules with stateful fake hosts. v1.1.2 was not put through a new live-provider fault-injection campaign.</li>
         </ul>
       </div>
     </section>

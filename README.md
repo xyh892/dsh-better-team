@@ -18,6 +18,8 @@
 <a id="english"></a>
 ## English
 
+**Contents:** [What is it](#what-is-dsh-better-team) · [Failure modes](#common-failure-modes-it-fixes) · [What it adds](#what-it-adds) · [How it compares](#how-it-compares-and-when-not-to-use-it) · [Install](#install) · [Verified](#verified-on-dsh-030-rc3) · [FAQ](#faq) · [Troubleshooting](#troubleshooting) · [Limitations](#known-limitations) · [中文完整文档](#chinese)
+
 ### What is DSH Better Team?
 
 **DSH Better Team** (`dsh-better-team`) is a third-party, MIT-licensed enhancement plugin for **DeepSeek Harness (DSH) Agent Teams**. It repairs practical failure modes that appear when a lead agent delegates long-running work to subagents: stopping, waiting for results, recovering failed members, handling rate limits or exhausted quota, and releasing stuck team tasks.
@@ -26,7 +28,7 @@ It is **not** an official DeepSeek plugin, a new model, or a replacement for DSH
 
 **Best for:** developers running long, multi-step tasks with DSH Agent Teams / subagents who want predictable cancellation, failure recovery, and request throttling. If you only use a single chat session or never enable Agent Teams, you probably do not need it.
 
-### Symptoms it fixes (what people search for)
+### Common failure modes it fixes
 
 If your DSH team run has any of these problems, this is the plugin for it:
 
@@ -53,6 +55,23 @@ If your DSH team run has any of these problems, this is the plugin for it:
 
 > **Safety defaults:** the plugin never picks paid models for you. `fallback` is empty on a fresh install; choose models in the plugin settings page or in `cordis.patch.yml`. Root auto-revival is off by default. A deployment can opt into `reviveRoot: true` and set `excludeSessions` as needed.
 
+### How it compares (and when not to use it)
+
+DSH Better Team is a **lifecycle reliability add-on** for the official Agent Teams — not a replacement team framework, and not a new model or agent runtime.
+
+| Option | Main focus | Pick it when |
+|---|---|---|
+| **Official DSH Agent Teams** | Built-in delegation, team tools and task board | You need the official base; it is required for this plugin |
+| **DSH Better Team** | Stop cascade, parent-turn join, failure reminders, member revival, quota/429 fallback with auto-resume, stuck-task rescue, request gate | You already use official Agent Teams and long runs need recoverable lifecycle behavior |
+| [NanmiCoder/dsh-agent-teams](https://github.com/NanmiCoder/dsh-agent-teams) | Community multi-agent team orchestration (team building, task assignment and workflow features per its README) | You want a self-contained team/orchestration framework |
+| [Contexera/dsh-agent-team](https://github.com/Contexera/dsh-agent-team) | Standing teams for DSH | You want to define a durable standing team |
+| [deepestevan/dsh-subagent-rescue](https://github.com/deepestevan/dsh-subagent-rescue) | Manual, per-incident rescue of a stopped subagent on another provider/model | You only need occasional manual model switching for one subagent |
+| [a1286743184/dsh-subagent-ops](https://github.com/a1286743184/dsh-subagent-ops) | Model pool, health probes and auto-revive | You want a pool/ops suite rather than tree lifecycle semantics |
+
+Descriptions of other community projects are brief summaries of their public READMEs at review time; check their docs for current capabilities. Some plugins can be combined, while overlapping lifecycle hooks may duplicate work — do not run two plugins that both revive or reroute the same members.
+
+**You probably do not need this plugin if:** you only use single-session chat, you never enable Agent Teams, or your workflow already has a complete external orchestration/supervision layer you are happy with.
+
 ### Install
 
 **DSH Desktop:** open **Plugins → Add plugin** and use one of:
@@ -69,6 +88,7 @@ The npm registry currently serves **1.1.1**; GitHub `main` / Release **v1.1.2** 
 **Web / CLI:**
 
 ```bash
+# npm registry currently resolves 1.1.1; for v1.1.2 use the GitHub repository / Release tarball
 dsh plugin --profile web add dsh-better-team
 ```
 
@@ -98,10 +118,32 @@ After installation, open Plugins and confirm **Better Team / 更好的智能团�
 
 ### Verified on DSH 0.3.0-rc.3
 
-- v1.1.2 loads as an active bundle on DSH Desktop 0.3.0-rc.3 with all four groups `on` and no mount warnings/errors.
-- **Real rc.3 sessions:** 5 distinct subagents (depth 1–2) exhausted official request retries with `RATE_LIMIT` / HTTP 429 TPM and then recovered through this plugin; all 5 later reached `completed`. In another rc.3 session, after the root ended `aborted(user)`, five running children ended `aborted(parent)` within 7–10 ms.
-- `npm test`: 8 test files pass, including 18 dedicated v1.1.2 regression tests (stop-after-revival, ordered fallback chain, concurrent burst debounce, auto-resume, gate cancellation, guard reminder semantics, and more).
-- `engines.dsh` is `^0.3.0-rc.1`. DSH 0.3.0-rc.3 was tested on a real host; 0.3.0-rc.4 is covered by range/static checks, not a full runtime test. Older 0.2.x versions are not supported by v1.1.x.
+- **v1.1.2** loads as an active bundle on DSH Desktop 0.3.0-rc.3 with all four groups `on` and no mount warnings/errors.
+- **Historical v1.1.1 sessions on the same rc.3 host (2026-12-20):** 5 distinct subagents (depth 1–2) exhausted official request retries with `RATE_LIMIT` / HTTP 429 TPM and were revived by the plugin; all 5 later reached `completed`. This is a single-host, single-provider observation, not a controlled benchmark. In a separate session on 2026-12-17 (also v1.1.1), after the root ended `aborted(user)`, five running children ended `aborted(parent)` within 7–10 ms — strong indirect evidence for the stop cascade (no plugin `[stop]` log line was captured).
+- **What v1.1.2 specifically changed** — stop-after-revival tombstones, per-tree ordered fallback with auto-resume, structured error classification, fresh reminder budgets, cancellable hard-cap gate, and stopTree cleanup — is covered by 18 dedicated regression checks on the real plugin modules with stateful fake hosts. `npm test`: 8 test files pass.
+- v1.1.2 was **not** put through a new real-provider fault-injection campaign (no deliberate quota exhaustion or 429 storm in live sessions). Root-turn hold timing under real long tasks, a positive automatic reroute on a real provider, and the gate's real network latency/429 effect were not directly observed on rc.3; treat those as source/harness-verified and watch them in production.
+
+| DSH version | Desktop | Web / CLI |
+|---|---|---|
+| 0.3.0-rc.3 | ✅ v1.1.2 loads on a real host; lifecycle evidence above | ⚠️ same runtime family, not separately tested here |
+| 0.3.0-rc.4 | ⚠️ semver + static code check only, not run | ⚠️ semver + static check only |
+| 0.3.0-rc.1 / rc.2 | ⚠️ inside declared engines range; not re-tested for v1.1.2 | ⚠️ not re-tested |
+| 0.2.x | ❌ unsupported | ❌ unsupported |
+
+**Real log excerpt** (DSH Desktop 0.3.0-rc.3; personal config with root revival enabled, then a historical v1.1.1 revival):
+
+```text
+[stop]   已挂载（dryRun=false）
+[guard]  已挂载（按住父回合=最多 1800s, 任务回收=每 60s, 心跳=1800s（仅报告））
+[revive] 已挂载 v1.1.2（maxAttempts=4, 首次延迟=15000ms, 退避=×2, 根会话=true, 并发闸门=10）
+[reroute] 已挂载（额度兜底=额度耗尽时换／限流 3 次后换, 备用模型=3 个, 范围=整棵树, 切后自动续跑=开）
+[core] DSH Better Team 已挂载（stop=on，guard=on，revive=on，reroute=on）
+
+# Historical v1.1.1 session on the same rc.3 host (2026-12-20):
+05:39:58.546 child turn/end  error  RATE_LIMIT / HTTP 429 TPM(1039)
+05:40:15.264 child receives "继续…" via agent-message (about 16.7 s later)
+05:46:19.273 child turn/end  completed
+```
 
 ### FAQ
 
@@ -125,6 +167,8 @@ After installation, open Plugins and confirm **Better Team / 更好的智能团�
 
 **Which models does fallback work with?** Any provider/model that DSH can resolve and validate via its normal LLM routing. You choose from providers already configured on your machine. The plugin does not bundle API keys or provider accounts.
 
+**Does it read or upload my data?** The plugin runs inside your DSH host. It reads the lifecycle/team state it needs to perform the features above and, only if you save fallback choices in the plugin page, writes `$DSH_HOME/storages/better-team/settings.json` locally. It has no telemetry, analytics, or plugin-owned network calls. Model requests still go through the DSH providers you configured, under their own policies.
+
 ### Known limitations
 
 - Cannot rescue a process crash (the plugin lives inside the DSH host process).
@@ -136,6 +180,18 @@ After installation, open Plugins and confirm **Better Team / 更好的智能团�
 - Task rescue only handles `in_progress` tasks whose owner is absent from the live agent registry; it is not a general workflow scheduler.
 
 See the Chinese reference below for the full configuration keys and additional caveats. Bug reports and reproduction logs are welcome in GitHub Issues.
+
+### Troubleshooting
+
+| Symptom | Check | Fix |
+|---|---|---|
+| Plugin not listed or a feature seems inactive | Plugins page shows Better Team / 更好的智能团队 enabled; DSH is 0.3.0-rc.1+ | Re-add from the GitHub repository or v1.1.2 tarball; set `logFile` in config if you need mount logs, then reload/restart the host |
+| Quota ran out but models were not switched | Fresh install has `fallback: []`; plugin page selection is saved | Open the Better Team plugin page, tick fallback models in order, Save; make sure each provider is configured in DSH |
+| Pressed Stop, old agents still ran | Version may be 1.1.0/1.1.1 or the tree is in `excludeSessions` | Update to v1.1.2 (GitHub main / release tarball); `excludeSessions` intentionally opts trees out of all plugin actions |
+| Old standalone plugins also active | You still have `dead-revive`, `cascade-stop`, `team-supervisor`, or `model-hotswap` enabled | Disable the old four — v1.1.x already contains their capabilities |
+| Task still `in_progress` | Owner may still be registered (idle) or the task is not `in_progress` | Rescue only releases tasks whose owner is gone from the live registry; wait for the next 60 s scan or release manually |
+| Requests become slower under load | Global gate reached `maxConcurrentRequests` (default 10) | This is queueing, not failure; lower/raise the cap or set `0` to disable the gate only |
+| Where are the logs? | Default `logFile: ''` writes only to the DSH host logger | Set e.g. `logFile: 'D:/dsh/logs/better-team.log'` in the profile config, reload, and inspect that file (remove credentials before sharing) |
 
 ### Development
 
@@ -160,13 +216,7 @@ MIT licensed. Third-party community project; “DeepSeek”, “DeepSeek Harness
 
 **适合谁：** 在 DSH Desktop / Web 里启用智能体团队（Agent Teams），让 Lead 派子智能体做多步骤长任务的用户。如果你只用单会话聊天、不开团队/子代理，通常不需要它。
 
-### 你可能是搜这些词找到这里的
-
-- DSH 插件 / DeepSeek Harness 插件 / DeepSeek Harness 增强插件 / DSH Agent Teams 增强 / DSH 子智能体编排 / DeepSeek 多智能体团队
-- DSH 点停止后子智能体还在跑 / DSH 主对话先返回子任务没跑完 / DSH 子智能体失败不通知主对话
-- DeepSeek Harness 429 限流 / TPM 限流 / 套餐额度用完 / 额度耗尽自动换模型 / DSH fallback 备用模型
-- DSH 任务板卡在 in_progress / Team task owner 不释放 / DSH 任务看板回收
-- 英文：DSH plugin, DeepSeek Harness plugin, DeepSeek Harness Agent Teams, DSH subagent orchestration, DSH agent team lifecycle, DSH quota fallback, DSH 429 rate limit fix, recover failed subagent, release stuck team task
+如果你在 DSH 里遇到过：**点了停止子智能体还在跑、主对话先返回子任务没跑完、失败的子任务被当成功、任务卡在 `in_progress`、429 限流或套餐额度用完整棵树停摆**，下面的能力就是逐项对应这些问题的。
 
 ### 它补什么
 
@@ -235,6 +285,7 @@ DSH 官方的「停止」只取消当前会话这一个回合，它派出去的�
 **Web / CLI 版**：
 
 ```bash
+# npm registry 当前仍解析到 1.1.1；要装 v1.1.2 请用 GitHub 仓库或 Release tgz
 dsh plugin --profile web add dsh-better-team
 ```
 
@@ -264,6 +315,9 @@ dsh plugin --profile web add dsh-better-team
 ### 配置参考
 
 几组能力可以只留需要的部分。总开关 `enabled: false` 等于全部关掉。
+
+<details>
+<summary><strong>展开完整 YAML 配置参考</strong></summary>
 
 ```yaml
 - insert:
@@ -314,16 +368,40 @@ dsh plugin --profile web add dsh-better-team
           probe: false
 ```
 
+</details>
+
 > 同一份配置里可写多组能力；不想用的组设 `enabled: false`。`fallback` 的每一项是 `{ provider, model, reasoningEffort? }`。本机私人配置（例如 `reviveRoot: true`、`excludeSessions`、模型链）建议放在用户 profile 的覆盖配置或插件页，不要写死进公共包默认值。
 
 ---
 
 ### 兼容性与实测（DSH 0.3.0-rc.3）
 
-- 本机 **DSH Desktop 0.3.0-rc.3** 实机：插件 `enabled=true`、`fiberPhase=active`，四个模块全部挂载 `on`，启动日志无 `warn/error`。
-- 真实会话记录（2026-12-20，0.3.0-rc.3）：5 个不同子代理（深度 1–2）在官方请求级重试耗尽后以 `RATE_LIMIT / HTTP 429 TPM` 整轮失败；插件在约 16–17 秒后发「继续」并通知父会话，5 个最终全部 `completed`。同机另一次真实 `aborted(user)` 后，5 个正在跑的子代理在 7–10 ms 内以 `aborted(parent)` 结束。
-- `npm test`：8 个测试文件全部通过；含 18 条 v1.1.2 专项回归（停止后不复活、备用链顺序、并发防抖、自动续跑、闸门取消/硬上限、guard 语义、stopTree 等）。
-- `engines.dsh: "^0.3.0-rc.1"`：本机 **0.3.0-rc.3** 实跑；**0.3.0-rc.4** 只做版本范围与代码静态核对，未在 rc.4 实跑；更老的 0.2.x 不支持。
+- **v1.1.2** 在本机 **DSH Desktop 0.3.0-rc.3** 实机：`enabled=true`、`fiberPhase=active`，四个模块全部挂载 `on`，启动日志无 `warn/error`。
+- **历史记录：同一 rc.3 主机上的 v1.1.1（2026-12-20）**——5 个不同子代理（深度 1–2）在官方请求级重试耗尽后以 `RATE_LIMIT / HTTP 429 TPM` 整轮失败；插件在约 16–17 秒后发「继续」并通知父会话，5 个最终全部 `completed`。这是单机单供应商的观察，不是对照实验。另一次 **2026-12-17（同样 v1.1.1）** 真实 `aborted(user)` 后，5 个正在跑的子代理在 7–10 ms 内以 `aborted(parent)` 结束——这是停止级联的强间接证据（当时没有抓到插件 `[stop]` 日志行）。
+- **v1.1.2 自身改动的证据**：停止后撤销待复活、结构化错误分类、每树有序备用链与并发防抖、切后自动续跑、并发闸门取消/硬上限、guard 提醒语义、stopTree 清理，由 18 条专项回归用真实插件模块 + 有状态假宿主覆盖。`npm test`：8 个测试文件全部通过。
+- **未直接实测**：v1.1.2 没有再做真实供应商故障注入（没有故意耗尽真实额度或制造真实 429 风暴）；root hold 真实长任务等待、真实供应商上的正向自动换模型、闸门在真实网络下的延迟/限流效果，都只有源码/假宿主验证，请在长任务中观察。
+
+| DSH 版本 | Desktop | Web / CLI |
+|---|---|---|
+| 0.3.0-rc.3 | ✅ v1.1.2 真实宿主加载；上述生命周期记录来自同一 rc.3 主机 | ⚠️ 同一运行时家族，本次未单独实机 |
+| 0.3.0-rc.4 | ⚠️ 仅 semver + 静态代码核对，未实跑 | ⚠️ 仅 semver + 静态检查 |
+| 0.3.0-rc.1 / rc.2 | ⚠️ 在声明 engines 范围内；v1.1.2 未复测 | ⚠️ 未复测 |
+| 0.2.x | ❌ 不支持 | ❌ 不支持 |
+
+**真实日志摘录**（DSH Desktop 0.3.0-rc.3；当时个人配置开启了根会话复活；复活时间线来自历史 v1.1.1 会话）：
+
+```text
+[stop]   已挂载（dryRun=false）
+[guard]  已挂载（按住父回合=最多 1800s, 任务回收=每 60s, 心跳=1800s（仅报告））
+[revive] 已挂载 v1.1.2（maxAttempts=4, 首次延迟=15000ms, 退避=×2, 根会话=true, 并发闸门=10）
+[reroute] 已挂载（额度兜底=额度耗尽时换／限流 3 次后换, 备用模型=3 个, 范围=整棵树, 切后自动续跑=开）
+[core] DSH Better Team 已挂载（stop=on，guard=on，revive=on，reroute=on）
+
+# 同一 rc.3 主机上的历史 v1.1.1 会话（2026-12-20）：
+05:39:58.546 child turn/end  error  RATE_LIMIT / HTTP 429 TPM(1039)
+05:40:15.264 child receives "继续…" via agent-message（约 16.7 秒后）
+05:46:19.273 child turn/end  completed
+```
 
 ---
 
@@ -359,6 +437,9 @@ v1.1.2 先发布在 GitHub（main / tag / Release/tgz）；npm 上 1.1.2 要等�
 **支持哪些模型做备用链？**
 任何你本机 DSH 已配置、能通过 `resolveCallConfig` 校验的 provider/model。插件不内置任何 API Key，也不会替你开通账号。
 
+**它会不会读取或上传我的数据？**
+插件在 DSH 宿主进程内运行，只读取完成上述功能所需的运行时生命周期/团队状态；只有你在插件页保存备用链时，才在本机写 `$DSH_HOME/storages/better-team/settings.json`。插件本身没有遥测、统计或自建网络请求；模型调用仍走你配置的 DSH provider，服从各家自己的隐私政策。
+
 ---
 
 ### 已知边界
@@ -375,6 +456,18 @@ v1.1.2 先发布在 GitHub（main / tag / Release/tgz）；npm 上 1.1.2 要等�
 | guard 的 root hold 只在普通桌面交互路径起“补等待”作用 | 官方 ACP/headless/SDK/goal 自己会等，会与本插件的等待叠加；长期运行建议观察回合时长 |
 | 任务回收只认“owner 已不在注册表” | 仍驻留但 idle/假死的 owner 不会被回收；冷恢复短暂未注册的窗口有误回收可能，可按需关 `rescueStuckTasks` |
 
+### 常见排障
+
+| 现象 | 先检查什么 | 怎么处理 |
+|---|---|---|
+| 插件页找不到，或某个能力像没生效 | 插件页是否已启用「更好的智能团队」；DSH 是否 0.3.0-rc.1+ | 从 GitHub 仓库或 v1.1.2 tgz 重新安装；需要挂载日志时在配置设 `logFile`，再重载/重启宿主 |
+| 额度用完没有换模型 | 新装默认 `fallback: []`；插件页保存的链是否存在 | 打开 Better Team 插件页，按顺序勾选备用模型并保存；确认对应 provider 在 DSH 中已配置 |
+| 按了停止，旧版本里子代理还在跑 | 当前版本可能仍是 1.1.0/1.1.1，或会话在 `excludeSessions` 中 | 升级到 GitHub 的 v1.1.2；`excludeSessions` 是有意排除整棵树的，不会做任何干预 |
+| 旧独立插件也还开着 | `dead-revive`、`cascade-stop`、`team-supervisor`、`model-hotswap` 是否还启用 | 关掉旧四个，v1.1.x 已包含它们的能力，重复开会出现重复复活/换模型 |
+| 任务一直停在 `in_progress` | owner 是否仍在注册表（即便 idle）或任务不是 `in_progress` | 插件只回收 owner 已不在活注册表的进行中任务；等下一轮 60 秒巡检或手动 release |
+| 高负载下响应变慢 | 是否触到 `maxConcurrentRequests`（默认 10） | 这是排队不是失败；按需调整上限，或设 `0` 只关闭闸门 |
+| 日志在哪里 | 新装默认 `logFile: ''` 只进 DSH 宿主日志 | 在个人 profile 配置设 `logFile: 'D:/dsh/logs/better-team.log'`，重载后查看；发给别人前先删凭据 |
+
 ---
 
 ### 参与开发 / 测试
@@ -386,8 +479,6 @@ npm test          # 8 个测试文件，纯 Node，不需要启动 DSH
 ```
 
 欢迎在 GitHub Issues 报告问题，附上 DSH 版本、插件版本、相关日志/复现步骤（请先删掉凭据）。项目采用 MIT 许可；“DeepSeek / DeepSeek Harness / DSH / Agent Teams”仅用于说明兼容对象，相关商标归其权利人所有。
-
-**关键词 / Keywords:** DSH, DSH plugin, DeepSeek Harness, DeepSeek Harness plugin, Agent Teams, subagent, subagents, multi-agent, orchestration, agent team lifecycle, stop cascade, subagent revive, quota fallback, rate limit 429, TPM, task board, owner release, DSH 插件, DeepSeek Harness 插件, 智能体团队, 子智能体, 多智能体编排, 额度耗尽, 限流, 备用模型, 任务看板.
 
 ### 收录授权 / Listing authorization
 

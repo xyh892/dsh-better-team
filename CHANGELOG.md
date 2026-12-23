@@ -41,7 +41,8 @@
 - 新增 `test/v112-regressions.mjs`（18 条回归：分类、停止后不复活、重复通知、链推进、并发防抖、坏目标跳过、空数组关闭、在线/冷恢复续跑、停止后撤销待续跑、闸门取消与硬上限、guard aborted/新预算/孙辈/中止信号、stopTree pending/hook）。
 - 修复 bridge `/health` 仍报 `1.0.0` 的问题；本机旧配置意图（备用链、root 自动复活、排除会话、专用日志）由本机配置恢复，不写成新包对所有人的默认值。
 - GitHub 发布脚本 `scripts/publish-github.mjs` 重写：自动读取本机 GitHub CLI 钥匙串登录态（`gh auth token`，`gh auth status` 已登录即可，不再需要手贴 token 或旧 `~/.dsh-gh-token`）；走 Git Data API 一次提交完整 tree、更新 main、打 tag、创建/更新 Release 并上传 tgz 附件，支持幂等重跑。`npm run publish:github` 一条命令完成，绕过本机 `github.com:443` 超时。
-- 可发现性：中英双语、症状导向的 README（安装、FAQ、配置、实测与边界）；扩展 GitHub About/Topics 与 npm keywords/description/repository/homepage/bugs；`market/index.json` 描述与关键词更新；新增 GitHub Pages 产品页 <https://xyh892.github.io/dsh-better-team/>；社区收录见 Release 与仓库记录。
+- 可发现性（2026-12-23 文档/元数据更新）：中英双语、症状导向的 README（安装、对比、FAQ、排障、配置、实测与边界）；扩展 GitHub About/Topics；本地 `package.json` 的 npm keywords/description/repository/homepage/bugs 已更新（npm registry 仍是 1.1.1 的旧元数据，待发布 1.1.2 后生效）；`market/index.json` 描述与关键词更新但仍指向可安装的 npm 1.1.1；新增 GitHub Pages 产品页 <https://xyh892.github.io/dsh-better-team/>；社区收录见仓库记录。
+- 版本/资产说明：2026-12-23 为使 Release 说明、README 与 GitHub 仓库内容一致，`v1.1.2` 标签与 Release 附件随文档更新重新指向最新提交；`lib/` 运行代码与测试自 v1.1.2 首次发布后未改动（功能变更见上）。以后发版请递增版本号，不再移动已发布标签。
 
 ## 1.1.1（2026-12-13）
 

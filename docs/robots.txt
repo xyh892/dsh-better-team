@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xyh892.github.io/dsh-better-team/sitemap.xml
