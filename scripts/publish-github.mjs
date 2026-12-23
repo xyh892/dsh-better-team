@@ -32,6 +32,7 @@ const APPLY = process.argv.includes('--apply')
 const REPO = arg('repo', 'dsh-better-team')
 const TAG = arg('tag', `v${pkg.version}`)
 const ASSET = arg('asset', join(dirname(root), `${pkg.name}-${pkg.version}.tgz`))
+const RELEASE_TITLE = `${pkg.name} ${TAG} — DeepSeek Harness (DSH) Agent Teams enhancement plugin`
 
 function ghKeyringToken() {
   try {
@@ -285,7 +286,7 @@ async function main() {
     release = await api(`/repos/${me.login}/${REPO}/releases/tags/${encodeURIComponent(TAG)}`)
     release = await api(`/repos/${me.login}/${REPO}/releases/${release.id}`, {
       method: 'PATCH',
-      body: { name: `${pkg.name} ${TAG}`, body: releaseNotes(), draft: false, prerelease: false },
+      body: { name: RELEASE_TITLE, body: releaseNotes(), draft: false, prerelease: false },
     })
     console.log(`已更新 Release：${release.html_url}`)
   } catch (error) {
@@ -295,7 +296,7 @@ async function main() {
       body: {
         tag_name: TAG,
         target_commitish: commitSha,
-        name: `${pkg.name} ${TAG}`,
+        name: RELEASE_TITLE,
         body: releaseNotes(),
         draft: false,
         prerelease: false,

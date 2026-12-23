@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSH Better Team — DeepSeek Harness (DSH) Agent Teams enhancement plugin</title>
+  <meta name="description" content="DSH Better Team is an open-source MIT plugin for DeepSeek Harness (DSH) Agent Teams: cascade stop, parent-turn wait, failed subagent revive, quota/429 model fallback, stuck-task rescue, and a concurrency gate. DSH 智能团队增强插件。">
+  <meta name="keywords" content="DSH plugin, DeepSeek Harness plugin, DeepSeek Harness Agent Teams, DSH Agent Teams, subagent orchestration, multi-agent, quota fallback, 429 rate limit, subagent revive, DSH 插件, DeepSeek Harness 插件, 智能体团队, 子智能体, 多智能体编排, 备用模型">
+  <meta name="author" content="xyh892 and DSH Better Team contributors">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://xyh892.github.io/dsh-better-team/">
+  <link rel="icon" href="https://raw.githubusercontent.com/xyh892/dsh-better-team/main/icon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DSH Better Team">
+  <meta property="og:title" content="DSH Better Team — DeepSeek Harness Agent Teams enhancement plugin">
+  <meta property="og:description" content="Make DeepSeek Harness Agent Teams stop cleanly, wait for subagents, recover from 429/quota failures, and release stuck tasks. Open source, MIT.">
+  <meta property="og:url" content="https://xyh892.github.io/dsh-better-team/">
+  <meta property="og:image" content="https://xyh892.github.io/dsh-better-team/preview.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DSH Better Team — DeepSeek Harness Agent Teams plugin">
+  <meta name="twitter:description" content="Cascade stop, parent-turn wait, subagent revive, quota/429 model fallback, stuck-task rescue and request gate for DSH Agent Teams.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DSH Better Team",
+    "alternateName": "dsh-better-team",
+    "description": "Open-source MIT enhancement plugin for DeepSeek Harness (DSH) Agent Teams: cascade stop for subagent trees, parent-turn waiting, failed-member revival, quota/429 model fallback with auto-resume, stuck-task rescue, and a global request gate.",
+    "url": "https://xyh892.github.io/dsh-better-team/",
+    "downloadUrl": "https://github.com/xyh892/dsh-better-team/releases/download/v1.1.2/dsh-better-team-1.1.2.tgz",
+    "codeRepository": "https://github.com/xyh892/dsh-better-team",
+    "softwareVersion": "1.1.2",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "AI Agent Orchestration Plugin",
+    "operatingSystem": "Windows, macOS, Linux",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "sameAs": [
+      "https://github.com/xyh892/dsh-better-team",
+      "https://www.npmjs.com/package/dsh-better-team"
+    ],
+    "keywords": "DSH plugin, DeepSeek Harness plugin, Agent Teams, subagents, multi-agent orchestration, quota fallback, rate limit"
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1120; --panel:#111a2e; --line:#24324e; --text:#e8edf7; --muted:#9fb0cc; --blue:#6c8cff; --blue2:#4d6bfe; --green:#5fe0a0; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: radial-gradient(1200px 700px at 50% -10%, #1b2b55 0%, var(--bg) 60%); color: var(--text); font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    a { color: #9cb4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header { padding: 28px 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 750; letter-spacing: .2px; font-size: 18px; color: #fff; }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+    .hero { padding: 56px 0 36px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 42px; align-items: center; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: rgba(108,140,255,.1); color: #c7d4ff; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+    h1 { margin: 18px 0 12px; font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -.8px; }
+    .lead { color: #c5d3eb; font-size: 18px; max-width: 660px; }
+    .lead-zh { color: var(--muted); font-size: 15px; margin-top: 10px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; padding: 10px 16px; font-weight: 650; border: 1px solid var(--line); color: #e8edf7; background: var(--panel); font-size: 14px; }
+    .btn:hover { text-decoration: none; border-color: #40527a; }
+    .btn.primary { background: linear-gradient(135deg, var(--blue2), #7c5cff); border-color: transparent; color: #fff; }
+    .hero-art { background: linear-gradient(145deg, rgba(77,107,254,.16), rgba(15,23,42,.6)); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+    .hero-art img { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 46px; }
+    .quick div { background: rgba(17,26,46,.7); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .quick strong { display: block; color: #fff; font-size: 15px; }
+    .quick span { color: var(--muted); font-size: 13px; }
+    section { padding: 24px 0; }
+    h2 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -.3px; }
+    .sub { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: rgba(17,26,46,.78); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; color: #fff; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: #a9bbff; background: rgba(108,140,255,.12); border: 1px solid rgba(108,140,255,.25); border-radius: 6px; padding: 1px 7px; margin-right: 6px; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .step h3 { margin-top: 0; }
+    pre { margin: 10px 0 0; background: #080e1c; border: 1px solid #1f2d49; border-radius: 10px; padding: 12px 14px; overflow-x: auto; color: #dbe6ff; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .verified { border: 1px solid rgba(95,224,160,.28); background: rgba(95,224,160,.06); border-radius: 14px; padding: 18px 20px; }
+    .verified ul { margin: 8px 0 0; padding-left: 20px; color: #cbd8ea; }
+    .verified li { margin: 6px 0; }
+    details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 8px 0; background: rgba(17,26,46,.62); }
+    summary { cursor: pointer; font-weight: 650; color: #eef3ff; }
+    details p { color: var(--muted); margin: 8px 0 0; }
+    footer { margin-top: 44px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; padding-top: 34px; } .grid, .quick { grid-template-columns: 1fr 1fr; } .steps { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .grid, .quick { grid-template-columns: 1fr; } header { align-items: flex-start; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">DSH Better Team</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/xyh892/dsh-better-team">GitHub</a>
+      <a href="https://github.com/xyh892/dsh-better-team#chinese">中文说明</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Open source · MIT · Community plugin for DeepSeek Harness</span>
+        <h1>Make DSH Agent Teams<br>stop cleanly. finish reliably.</h1>
+        <p class="lead"><strong>DSH Better Team</strong> is a DeepSeek Harness (DSH) plugin that hardens Agent Teams and subagent orchestration: cascade stop, parent-turn waiting, failed-subagent revival, quota/429 model fallback, stuck-task rescue, and a global request gate.</p>
+        <p class="lead-zh">DeepSeek Harness 智能体团队增强插件：停止级联、父回合等待、失败子代理复活、额度/限流备用模型续跑、卡住任务回收、全机并发闸门。</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/xyh892/dsh-better-team">View on GitHub</a>
+          <a class="btn" href="https://github.com/xyh892/dsh-better-team/releases/tag/v1.1.2">Release v1.1.2</a>
+          <a class="btn" href="https://www.npmjs.com/package/dsh-better-team">npm · 1.1.1</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="preview.svg" width="640" height="300" alt="Diagram: one lead agent connected to three team members, a concurrency gate, and a recovery loop">
+      </div>
+    </div>
+
+    <div class="quick">
+      <div><strong>Stops what you stopped</strong><span>Subtree cascade + pending revive/reroute timers cleared. 停止就是停止。</span></div>
+      <div><strong>Recovers what retries couldn't</strong><span>Retryable 429 / timeout failures are revived on structured DSH error codes.</span></div>
+      <div><strong>Works with DSH 0.3.0-rc.3</strong><span>Verified on a real host; 8 test files pass, including 18 v1.1.2 regressions.</span></div>
+    </div>
+
+    <section id="features">
+      <h2>What it fixes in DSH Agent Teams</h2>
+      <p class="sub">If you searched for “DSH subagents still running after stop”, “lead agent finished before subagents”, “429 / quota exhausted in DeepSeek Harness”, or “team task stuck in progress”, this plugin targets exactly those failure modes.</p>
+      <div class="grid">
+        <div class="card"><h3><span class="tag">stopTree</span></h3><p>Press Stop on a root or parent: running descendants and idle descendants with queued inbox input are cancelled together. Internal hook aborts are not over-cascaded.</p></div>
+        <div class="card"><h3><span class="tag">guard</span> Parent-turn join</h3><p>The lead waits for active children before ending its turn. User Stop releases the wait immediately; <code>maxHoldMs: 0</code> means unlimited.</p></div>
+        <div class="card"><h3><span class="tag">guard</span> Failure visibility</h3><p>Failed descendants (including grandchildren) are flagged to the lead before final delivery. User-aborted children are not treated as failures.</p></div>
+        <div class="card"><h3><span class="tag">revive</span> Failed-member recovery</h3><p>Whole failed subagent turns are retried with backoff for retryable DSH error codes. Quota, auth and config hard failures are not retried. The parent is notified every time.</p></div>
+        <div class="card"><h3><span class="tag">reroute</span> Quota / 429 fallback</h3><p>On quota exhaustion or repeated rate-limit failure, move the tree to the fallback models you chose and resume the failed agent. Bad targets are skipped; no loop.</p></div>
+        <div class="card"><h3><span class="tag">guard · revive</span> Task rescue &amp; gate</h3><p>Stuck team tasks owned by gone members are released via the Lead. A hard global in-flight request cap prevents 429 storms and honours cancellation.</p></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install DSH Better Team</h2>
+      <p class="sub">A third-party community plugin, not an official DeepSeek package. It does not patch official files; uninstall it to return to stock DSH behavior.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>DSH Desktop</h3>
+          <p>Open <strong>Plugins → Add plugin</strong> and enter the GitHub repository URL, or install the release tarball.</p>
+          <pre><code>https://github.com/xyh892/dsh-better-team</code></pre>
+          <p>Latest GitHub build: <strong>v1.1.2</strong>. npm registry currently serves <code>1.1.1</code> while the v1.1.2 npm publish is pending.</p>
+        </div>
+        <div class="step">
+          <h3>Web / CLI profile</h3>
+          <p>Install from the npm registry:</p>
+          <pre><code>dsh plugin --profile web add dsh-better-team</code></pre>
+          <p>After installing, confirm <strong>Better Team / 更好的智能团队</strong> is enabled on the Plugins page. See the <a href="https://github.com/xyh892/dsh-better-team#install">README</a> for fallback-model selection and full configuration.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="verified">
+      <div class="verified">
+        <h2>Verified, not just advertised</h2>
+        <ul>
+          <li>DSH Desktop <strong>0.3.0-rc.3</strong>: v1.1.2 loads as an active bundle with all four groups <code>on</code> and no mount warnings/errors.</li>
+          <li>Real rc.3 sessions: <strong>5 of 5</strong> distinct subagents that had exhausted official request retries with <code>RATE_LIMIT / HTTP 429 TPM</code> were revived and later reached <code>completed</code>.</li>
+          <li>Real rc.3 stop event: five running children ended <code>aborted(parent)</code> within 7–10 ms after the root ended <code>aborted(user)</code>.</li>
+          <li><code>npm test</code>: 8 test files pass, including 18 dedicated v1.1.2 regression checks.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details open><summary>Is DSH Better Team an official DeepSeek plugin?</summary><p>No. It is an independent MIT-licensed community plugin. DSH Agent Teams remains the official foundation; this project only adds lifecycle hooks and a small settings panel.</p></details>
+      <details><summary>Will it automatically choose expensive fallback models?</summary><p>No. A fresh install has <code>fallback: []</code>, so quota rerouting is inactive until you choose models yourself. It follows your order, skips invalid targets, and stops at the end without looping.</p></details>
+      <details><summary>Does it support DeepSeek Harness 0.3.0-rc.4?</summary><p>The declared range is <code>^0.3.0-rc.1</code>, covering rc.3 and rc.4. Real-host verification was on 0.3.0-rc.3; rc.4 was checked by semver and static code review only. Older 0.2.x is not supported.</p></details>
+      <details><summary>Where does the full documentation live?</summary><p>The <a href="https://github.com/xyh892/dsh-better-team#readme">GitHub README</a> is bilingual: an English quick start and a full Simplified Chinese reference with every configuration key, FAQ, compatibility note, and known limitation.</p></details>
+      <details><summary>它和 DSH 内置智能团队是什么关系？</summary><p>不是替代，是增强。它补的是停止级联、父回合等待、失败子代理复活、额度/限流备用模型续跑、任务回收、并发闸门与心跳可观测；不会修改官方包，也不会替你选模型。</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 DSH Better Team contributors · MIT License · Community project, not affiliated with DeepSeek.</span>
+    <span><a href="https://github.com/xyh892/dsh-better-team">GitHub</a> · <a href="https://www.npmjs.com/package/dsh-better-team">npm</a> · <a href="https://github.com/xyh892/dsh-better-team/releases">Releases</a></span>
+  </footer>
+</div>
+</body>
+</html>

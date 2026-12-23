@@ -2,6 +2,10 @@
 
 ## 1.1.2（2026-12-20）
 
+**DSH Better Team v1.1.2** is an MIT-licensed community enhancement plugin for **DeepSeek Harness (DSH) Agent Teams**: cascade stop for the whole subagent tree, parent-turn waiting and failure reminders, failed-member revival, quota/429 rate-limit fallback with auto-resume, stuck-task rescue, and a global request gate. It is not an official DeepSeek plugin and does not modify official packages.
+
+**Install (DSH Desktop):** Plugins → Add plugin → `https://github.com/xyh892/dsh-better-team` (v1.1.2) or the [v1.1.2 release tarball](https://github.com/xyh892/dsh-better-team/releases/download/v1.1.2/dsh-better-team-1.1.2.tgz). **Docs:** [README](https://github.com/xyh892/dsh-better-team#readme) · **npm:** `dsh-better-team` (registry currently 1.1.1; v1.1.2 is on GitHub first).
+
 **保留原有五类增强，修复审计发现的自身缺陷；本版不改变官方包，也不需要放宽版本范围。**
 
 ### revive 死成员复活

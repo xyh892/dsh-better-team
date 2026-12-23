@@ -22,6 +22,9 @@ function arg(name, fallback) {
 
 const type = arg('type', 'npm')
 const homepage = arg('homepage', '')
+// 索引里写的 version 必须是真正能从 source 安装到的版本，不一定等于本地 package.json：
+// 例如 npm 仍停在 1.1.1、本地已修到 1.1.2 时，用 `--version 1.1.1` 保留真实可安装版本。
+const version = arg('version', pkg.version)
 const nowSeconds = Math.floor(Date.now() / 1000)
 
 let source
@@ -50,8 +53,8 @@ const doc = {
   format: 1,
   title: { en: 'DSH Better Team', zh: 'DSH Better Team' },
   description: {
-    en: 'Repairs the four real gaps of DeepSeek Harness Agent Teams, in one bundle.',
-    zh: '一个包补上 DSH 智能团队四处真实缺口。',
+    en: 'Reliability enhancements for DeepSeek Harness Agent Teams: cascade stop, failed-subagent revive, quota/429 model fallback, stuck-task rescue and request gate.',
+    zh: 'DeepSeek Harness 智能体团队增强插件：停止级联、失败子代理复活、额度/限流备用模型、任务回收与并发请求闸门。',
   },
   metadata: { categories: { agents: { title: { en: 'Agents', zh: '智能体' } } } },
   plugins: [
@@ -59,8 +62,8 @@ const doc = {
       name: pkg.name,
       title: { en: 'Better Team', zh: '更好的智能团队' },
       description: {
-        en: 'Stopping cascades to the whole subagent tree; a parent turn waits for its children; dead members are revived and their stuck tasks released; quota exhaustion reroutes the entire tree; one global gate prevents rate-limit storms.',
-        zh: '按停止会级联收掉整棵子树；父回合会等子智能体跑完再收尾；死成员自动复活、占着的任务被释放；额度耗尽时整棵树自动换路由；全机并发请求有闸门，不会一开就限流。',
+        en: 'DeepSeek Harness (DSH) Agent Teams enhancement plugin. Stop cascades to the whole subagent tree; a parent turn waits for its children; failed members are revived and stuck tasks released; quota/429 rate-limit fallback reroutes the tree to models you choose and resumes work; a global request gate prevents rate-limit storms.',
+        zh: 'DeepSeek Harness 智能体团队增强插件。按停止会级联收掉整棵子树；父回合等待子智能体再收尾；失败成员自动复活、卡住的任务被释放；额度/429 限流时切换到备用模型并续跑；全机并发请求闸门防止限流风暴。',
       },
       icon: 'icon.svg',
       ...(homepage ? { homepage } : {}),
@@ -68,7 +71,7 @@ const doc = {
       metadata: { category: 'agents', keywords: pkg.keywords || [] },
       versions: [
         {
-          version: pkg.version,
+          version,
           publishTimestamp: Number(arg('timestamp', nowSeconds)),
           source,
           ...(pkg.engines && pkg.engines.dsh ? { engines: { dsh: pkg.engines.dsh } } : {}),
@@ -79,4 +82,4 @@ const doc = {
 }
 
 writeFileSync(join(root, 'market', 'index.json'), `${JSON.stringify(doc, null, 2)}\n`, 'utf8')
-console.log(`已生成 market/index.json：${pkg.name}@${pkg.version}（${type}）`)
+console.log(`已生成 market/index.json：${pkg.name}@${version}（${type}）`)

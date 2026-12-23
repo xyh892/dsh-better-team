@@ -1,8 +1,16 @@
 {
   "name": "dsh-better-team",
   "version": "1.1.2",
-  "description": "Repairs the failure modes of DeepSeek Harness Agent Teams: stopping cascades to the subagent tree, a parent turn waits for its children, dead members are revived, stuck task owners are released, model quota exhaustion reroutes the whole tree, and a global request gate prevents rate-limit storms. v1.1.2 fixes parent-stop revival, ordered per-tree fallback with auto-resume, structured error classification, aborted-child reminders, and cancellable hard-cap gating.",
+  "description": "DSH plugin for DeepSeek Harness Agent Teams: cascade stop, parent-turn wait, failed subagent revive, 429/quota model fallback, stuck-task rescue and request gate. DSH 智能团队增强插件。",
   "license": "MIT",
+  "homepage": "https://github.com/xyh892/dsh-better-team#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xyh892/dsh-better-team.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xyh892/dsh-better-team/issues"
+  },
   "type": "module",
   "engines": {
     "dsh": "^0.3.0-rc.1"
@@ -39,9 +47,34 @@
   "keywords": [
     "dsh",
     "dsh-plugin",
+    "dsh-better-team",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "deepseek",
     "agent-teams",
+    "subagent",
     "subagents",
-    "orchestration"
+    "multi-agent",
+    "ai-agents",
+    "agent-orchestration",
+    "llm-orchestration",
+    "task-orchestration",
+    "task-management",
+    "model-fallback",
+    "model-routing",
+    "rate-limiting",
+    "429",
+    "quota",
+    "retry",
+    "revive",
+    "cancellation",
+    "concurrency",
+    "fault-tolerance",
+    "resilience",
+    "reliability",
+    "ai-coding",
+    "developer-tools",
+    "cordis-plugin"
   ],
   "scripts": {
     "test": "node test/run-all.mjs",
