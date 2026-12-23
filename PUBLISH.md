@@ -6,7 +6,7 @@
 
 | 版本 / 渠道 | 状态 | 说明 |
 |---|---|---|
-| GitHub `v1.1.2` | **已发布** | main、tag、Release、安装包 tgz 附件均已上线；发布提交见 GitHub main HEAD。2026-12-23 为同步 README/说明/包元数据，tag 与 Release 附件刷新过一次；`lib/` 与 `test/` 运行代码未变。 |
+| GitHub `v1.1.2` | **已发布** | main、tag、Release、安装包 tgz 附件均已上线；发布提交见 GitHub main HEAD。2026-12-23 为同步 README/说明/包元数据/PNG 预览与发布脚本修复，tag 与 Release 附件随文档级更新多次刷新；`lib/` 与 `test/` 运行代码未变。 |
 | GitHub `v1.1.1` | 已发布（旧版） | Release 仍保留。 |
 | npm `1.1.1` | 已发布（旧版，`latest`） | npm `1.1.2` 尚未上传：本机 `~/.npmrc` 的 npm token 被 registry 拒绝（`npm whoami` 401，需维护者重新登录 npm 后执行 `npm publish`）。GitHub 发布不依赖 npm。 |
 | 市场索引 raw（main） | 在线，仍指向 npm 1.1.1 | 等 npm 真正有 1.1.2 后再重建索引，避免指向不存在的 npm 版本。 |
